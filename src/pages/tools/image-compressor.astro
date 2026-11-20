@@ -25,6 +25,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
       </div>
     </section>
   </main>
+  <style>[hidden] { display:none !important; }</style>
   <script>
     import { compressImage } from '../../features/image/compressor';
     import { formatBytes, replaceObjectUrl } from '../../lib/image-export';
@@ -40,38 +41,29 @@ import MainLayout from '../../layouts/MainLayout.astro';
     const preview = document.querySelector<HTMLImageElement>('#preview');
     const download = document.querySelector<HTMLAnchorElement>('#download');
     let previousUrl: string | null = null;
+    let activeFile: File | null = null;
+    let revision = 0;
 
     qualityInput?.addEventListener('input', () => {
       if (qualityValue && qualityInput) qualityValue.value = `${qualityInput.value}%`;
     });
 
-    fileInput?.addEventListener('change', async () => {
-      const file = fileInput.files?.[0] ?? null;
+    async function runCompression() {
+      const file = activeFile;
+      if (!file || !qualityInput) return;
+      const currentRevision = ++revision;
       result?.setAttribute('hidden', '');
-      if (previousUrl) {
-        URL.revokeObjectURL(previousUrl);
-        previousUrl = null;
-      }
-      if (!file) return;
-
-      const validationError = validateImageFile(file);
-      if (validationError) {
-        if (status) status.textContent = validationError;
-        fileInput.value = '';
-        return;
-      }
-
+      if (previousUrl) { URL.revokeObjectURL(previousUrl); previousUrl = null; }
       if (status) status.textContent = 'Compressing locally…';
       try {
-        const compressed = await compressImage(file, Number(qualityInput?.value ?? 80));
+        const compressed = await compressImage(file, Number(qualityInput.value));
+        if (currentRevision !== revision) return;
         previousUrl = replaceObjectUrl(previousUrl, compressed.blob);
-
         if (download) {
           download.href = previousUrl;
           download.download = `${file.name.replace(/\.[^.]+$/, '')}-compressed.jpg`;
         }
         if (preview) preview.src = previousUrl;
-
         const difference = file.size - compressed.blob.size;
         const percentage = file.size > 0 ? Math.round((difference / file.size) * 100) : 0;
         if (comparison) {
@@ -84,9 +76,31 @@ import MainLayout from '../../layouts/MainLayout.astro';
         result?.removeAttribute('hidden');
         if (status) status.textContent = 'Compression complete. Preview and download your image below.';
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Something went wrong while compressing the image.';
+        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Something went wrong while compressing the image.';
       }
+    }
+
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files?.[0] ?? null;
+      revision++;
+      activeFile = null;
+      result?.setAttribute('hidden', '');
+      if (previousUrl) { URL.revokeObjectURL(previousUrl); previousUrl = null; }
+      if (!file) {
+        if (status) status.textContent = 'Select an image to get started.';
+        return;
+      }
+      const validationError = validateImageFile(file);
+      if (validationError) {
+        if (status) status.textContent = validationError;
+        fileInput.value = '';
+        return;
+      }
+      activeFile = file;
+      void runCompression();
     });
+
+    qualityInput?.addEventListener('change', () => { if (activeFile) void runCompression(); });
 
     window.addEventListener('pagehide', () => {
       if (previousUrl) URL.revokeObjectURL(previousUrl);
