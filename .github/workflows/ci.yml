@@ -50,6 +50,25 @@ jobs:
             exit 1
           fi
 
+      - name: Verify Cloudflare API token
+        shell: bash
+        run: |
+          set -euo pipefail
+          body="$(mktemp)"
+          status="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/user/tokens/verify")"
+
+          if [[ "$status" != "200" ]] || ! jq -e '.success == true and .result.status == "active"' "$body" >/dev/null; then
+            echo "Cloudflare token verification response (sensitive fields omitted):"
+            jq '{success, errors, messages, result: {status: .result.status}}' "$body" || true
+            rm -f "$body"
+            echo "::error::Cloudflare rejected the API token. Create a new scoped API Token (not Global API Key), grant Account → Cloudflare Pages → Edit, then replace CLOUDFLARE_API_TOKEN in GitHub repository secrets."
+            exit 1
+          fi
+          rm -f "$body"
+          echo "Cloudflare API token is active."
+
       - name: Download validated production build
         uses: actions/download-artifact@v4
         with:
@@ -82,8 +101,9 @@ jobs:
             jq -e '.success == true' "$body" >/dev/null
             echo "Cloudflare Pages project already exists."
           else
-            cat "$body"
-            echo "::error::Cloudflare Pages project lookup failed (HTTP $status). Check the API token permissions and Account ID."
+            jq '{success, errors, messages}' "$body" || true
+            rm -f "$body"
+            echo "::error::Cloudflare Pages project lookup failed (HTTP $status). Check that the token has Account → Cloudflare Pages → Edit permission and the Account ID belongs to the same account."
             exit 1
           fi
           rm -f "$body"

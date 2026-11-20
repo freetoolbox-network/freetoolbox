@@ -13,7 +13,7 @@ In the private repository, open **Settings → Secrets and variables → Actions
 | `CLOUDFLARE_API_TOKEN` | A scoped API token with **Account → Cloudflare Pages → Edit** permission |
 | `CLOUDFLARE_ACCOUNT_ID` | The Cloudflare account ID |
 
-Do not use the Global API Key, add DNS permissions, commit the token, or print it in workflow logs. If a token is exposed, revoke it and create a replacement.
+Create an API Token, not a Global API Key. Do not add DNS permissions, commit the token, or print it in workflow logs. If a token is exposed, revoke it and create a replacement.
 
 ## Automatic deployment
 
@@ -22,14 +22,27 @@ Every push to `main` runs the full validation pipeline:
 1. Install dependencies and Playwright Chromium.
 2. Run Astro type/content checks, unit tests, production build, and Playwright E2E tests.
 3. Upload the validated `dist/` build as a short-lived workflow artifact.
-4. Only after validation succeeds, the deploy job checks the Cloudflare Pages project. If it does not exist, the workflow creates the `freetoolbox` project with `main` as its production branch.
-5. Wrangler uploads the already-validated static build to Cloudflare Pages.
+4. Verify that the Cloudflare API token is active.
+5. Check the Cloudflare Pages project. If it does not exist, the workflow creates the `freetoolbox` project with `main` as its production branch.
+6. Wrangler uploads the already-validated static build to Cloudflare Pages.
 
-Pull requests run validation but never deploy. A failed validation blocks deployment. The deployment job fails early with a clear error if either repository secret is missing or invalid.
+Pull requests run validation but never deploy. A failed validation blocks deployment. The deployment job checks credentials before making Cloudflare changes and never prints the token.
 
 The production URL is expected to be:
 
 - `https://freetoolbox.pages.dev`
+
+## Troubleshooting authorization
+
+If the workflow reports `HTTP 401` or Cloudflare error `10000 Authentication error`:
+
+1. Open Cloudflare → My Profile → API Tokens.
+2. Confirm the token is an API Token (not the Global API Key), is active, and has **Account → Cloudflare Pages → Edit** permission for the intended account.
+3. Copy the token value again and replace the `CLOUDFLARE_API_TOKEN` repository secret. Never paste it into chat or source files.
+4. Confirm `CLOUDFLARE_ACCOUNT_ID` is the Account ID for that same Cloudflare account.
+5. Re-run the failed workflow from GitHub Actions, or push a new commit to `main`.
+
+If token verification succeeds but the Pages project lookup returns an authorization error, check that the token's account scope includes the account identified by `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Before public launch
 
