@@ -9,7 +9,12 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 a { color: inherit; }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; max-width: 100%; }
+input[type="file"] { display: block; width: 100%; }
+button, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+:focus-visible { outline: 3px solid #27745b; outline-offset: 3px; }
+textarea { resize: vertical; }
 .container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 .site-header { background: #fff; border-bottom: 1px solid #e8ece8; }
 .header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
