@@ -138,3 +138,15 @@ test('all six tools fit a narrow mobile viewport without horizontal scrolling', 
     expect(hasHorizontalOverflow, `Unexpected horizontal overflow on ${route}`).toBe(false);
   }
 });
+
+
+test('rejects an image whose MIME type does not match its file signature', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await page.locator('#image-file').setInputFiles({
+    name: 'spoofed.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('this is not a PNG file'),
+  });
+  await expect(page.locator('#status')).toContainText('file contents do not match', { timeout: 15_000 });
+  await expect(page.locator('#result')).toBeHidden();
+});
