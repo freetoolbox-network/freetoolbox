@@ -316,6 +316,48 @@ test('color picker maps clicks on a scaled preview to the correct source pixel',
   await expect(page.locator('#rgb')).toHaveText('rgb(0, 255, 0)');
 });
 
+test('rejects a file over the 20 MB limit before encoding it', async ({ page }) => {
+  await page.goto('/tools/image-to-base64/');
+  await page.locator('#image-file').setInputFiles({
+    name: 'over-limit.png',
+    mimeType: 'image/png',
+    buffer: Buffer.alloc(20 * 1024 * 1024 + 1),
+  });
+  await expect(page.locator('#status')).toContainText('20 MB limit');
+  await expect(page.locator('#result')).toBeHidden();
+});
+
+test('replacing a processed image revokes the previous download URL and uses the new filename', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await page.evaluate(() => {
+    const revoked: string[] = [];
+    const nativeRevoke = URL.revokeObjectURL.bind(URL);
+    URL.revokeObjectURL = (url: string) => {
+      revoked.push(url);
+      nativeRevoke(url);
+    };
+    (window as Window & { __revokedObjectUrls?: string[] }).__revokedObjectUrls = revoked;
+  });
+
+  await page.locator('#image-file').setInputFiles({
+    name: 'first.png', mimeType: 'image/png', buffer: makePng(),
+  });
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  const firstUrl = await page.locator('#download').getAttribute('href');
+  expect(firstUrl).toMatch(/^blob:/);
+
+  await page.locator('#image-file').setInputFiles({
+    name: 'second.png', mimeType: 'image/png', buffer: makePng(),
+  });
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#download')).toHaveAttribute('download', 'second-compressed.jpg');
+  const revoked = await page.evaluate(() =>
+    (window as Window & { __revokedObjectUrls?: string[] }).__revokedObjectUrls ?? [],
+  );
+  expect(revoked).toContain(firstUrl);
+  await expect(page.locator('#result')).toBeVisible();
+});
+
 test('rejects an unsupported upload without exposing a result', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await page.locator('#image-file').setInputFiles({
