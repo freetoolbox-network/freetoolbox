@@ -4,18 +4,20 @@
 
 - [x] Create repository and initialize Astro + TypeScript.
 - [x] Record product scope and architecture in OpenSpec.
-- [ ] Add shared layout, global styles, site configuration, and navigation.
-- [ ] Add CI workflow and verify a clean production build.
+- [ ] Verify a clean production build and CI result.
 
 ## P1 — Website shell
 
-- [ ] Build responsive homepage and reusable tool cards.
-- [ ] Add upload/dropzone, result state, and accessible feedback patterns.
-- [ ] Add About, Privacy Policy, Terms, and Contact pages.
+- [x] Add shared layout, global styles, site configuration, and navigation.
+- [x] Build the first responsive homepage and tool-card listing.
+- [x] Add About, Privacy Policy, Terms, and Contact pages.
+- [ ] Add reusable upload/dropzone and accessible result-state components.
+- [ ] Review policy wording before public launch.
 
 ## P2 — Core tools
 
-- [ ] Image Compressor: quality controls, output preview, size comparison, download.
+- [x] Define shared file validation, image decoding, and Canvas export utilities.
+- [x] Image Compressor: local processing, quality control, preview, size comparison, and download.
 - [ ] Image Resizer: dimensions, aspect-ratio lock, output download.
 - [ ] Image Converter: supported raster formats and clear format limitations.
 
@@ -27,6 +29,7 @@
 
 ## P4 — Quality and discovery
 
+- [x] Write OpenSpec behavior and acceptance criteria for all six tools.
 - [ ] Add unit/e2e coverage for validation and core workflows.
 - [ ] Add metadata, canonical URLs, sitemap, and robots.txt.
 - [ ] Verify keyboard access, mobile layout, and error handling.
@@ -36,7 +39,7 @@
 - [ ] Configure Cloudflare Pages deployment.
 - [ ] Configure analytics only after selecting the property/provider.
 - [ ] Apply for and configure Monetag only after the site is complete and reviewed.
-- [ ] Verify ads remain disabled until explicit production configuration.
+- [x] Keep ads disabled until explicit production configuration.
 
 ## P6 — Operations
 
