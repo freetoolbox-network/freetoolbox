@@ -1,13 +1,10 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolPageHeader from '../../components/ToolPageHeader.astro';
 ---
 <MainLayout title="Image Converter" description="Convert JPG, PNG and WebP images in your browser. Your files are never uploaded.">
   <main class="page-main container">
-    <div style="text-align:center">
-      <span class="eyebrow">Free image tool</span>
-      <h1>Image Converter</h1>
-      <p>Convert between JPG, PNG and WebP without uploading your files.</p>
-    </div>
+    <ToolPageHeader title="Image Converter" description="Convert between JPG, PNG and WebP without uploading your files." />
     <section class="tool-panel" aria-label="Image converter">
       <label for="image-file"><strong>Choose an image</strong></label>
       <p><small>JPG, PNG or WebP · Maximum 20 MB · Processed locally</small></p>

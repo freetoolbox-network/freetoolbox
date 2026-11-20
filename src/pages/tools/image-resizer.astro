@@ -1,13 +1,10 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolPageHeader from '../../components/ToolPageHeader.astro';
 ---
 <MainLayout title="Image Resizer" description="Resize JPG, PNG and WebP images to exact pixel dimensions in your browser.">
   <main class="page-main container">
-    <div style="text-align:center">
-      <span class="eyebrow">Free image tool</span>
-      <h1>Image Resizer</h1>
-      <p>Set exact dimensions and keep your image processing private on your device.</p>
-    </div>
+    <ToolPageHeader title="Image Resizer" description="Set exact dimensions and keep your image processing private on your device." />
     <section class="tool-panel" aria-label="Image resizer">
       <label for="image-file"><strong>Choose an image</strong></label>
       <p><small>JPG, PNG or WebP · Maximum 20 MB · Processed locally</small></p>

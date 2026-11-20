@@ -1,13 +1,10 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolPageHeader from '../../components/ToolPageHeader.astro';
 ---
 <MainLayout title="Image Cropper" description="Crop JPG, PNG and WebP images locally in your browser. Your images are never uploaded.">
   <main class="page-main container">
-    <div style="text-align:center">
-      <span class="eyebrow">Free image tool</span>
-      <h1>Image Cropper</h1>
-      <p>Choose the exact crop area by setting its position and dimensions. Your image stays on your device.</p>
-    </div>
+    <ToolPageHeader title="Image Cropper" description="Choose the exact crop area by setting its position and dimensions. Your image stays on your device." />
     <section class="tool-panel" aria-label="Image cropper">
       <label for="image-file"><strong>Choose an image</strong></label>
       <p><small>JPG, PNG or WebP · Maximum 20 MB · Processed locally</small></p>
