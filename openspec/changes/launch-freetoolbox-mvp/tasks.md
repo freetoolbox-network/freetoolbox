@@ -31,7 +31,8 @@
 ## P4 — Quality and discovery
 
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
-- [ ] Add unit/e2e coverage for validation and core workflows.
+- [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
+- [ ] Add browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [ ] Verify keyboard access, mobile layout, and error handling.
 - [ ] Test on current desktop and mobile browsers.
