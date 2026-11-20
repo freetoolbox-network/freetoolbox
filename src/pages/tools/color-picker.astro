@@ -15,7 +15,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
       <p id="status" role="status" aria-live="polite">Select an image to get started.</p>
       <div id="picker" hidden>
         <p id="dimensions"></p>
-        <img id="source-image" alt="Click the image to sample a color" tabindex="0" style="display:block;max-width:100%;max-height:520px;margin:16px auto;object-fit:contain;cursor:crosshair;border-radius:10px" />
+        <img id="source-image" alt="Click the image to sample a color" role="button" aria-label="Sample the center pixel color from this image" tabindex="0" style="display:block;max-width:100%;max-height:520px;margin:16px auto;object-fit:contain;cursor:crosshair;border-radius:10px" />
         <div class="color-result">
           <span id="swatch" aria-hidden="true"></span>
           <div><strong id="hex">#------</strong><p id="rgb">RGB values appear here</p></div>
