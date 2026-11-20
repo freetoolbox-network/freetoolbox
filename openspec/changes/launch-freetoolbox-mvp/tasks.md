@@ -34,8 +34,8 @@
 - [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
-- [ ] Verify keyboard access, mobile layout, and error handling.
-- [ ] Test on current desktop and mobile browsers.
+- [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, and upload error handling in Chromium E2E tests.
+- [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
 
 ## P5 — Release
 
