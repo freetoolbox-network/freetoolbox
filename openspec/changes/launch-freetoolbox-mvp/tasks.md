@@ -54,4 +54,5 @@
 - [ ] Add lightweight traffic and error reporting.
 - [x] Document deployment, production hostname, smoke checks, and rollback.
 - [x] Document ad inventory, activation gates, and safe placement principles.
+- [x] Add tool-specific English usage guides, use cases, FAQs, and related-tool internal links.
 - [ ] Document maintenance and content-quality process.

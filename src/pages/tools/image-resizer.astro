@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
+import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Resizer" description="Resize JPG, PNG and WebP images to exact pixel dimensions in your browser.">
   <main class="page-main container">
@@ -23,6 +24,8 @@ import FileDropzone from '../../components/FileDropzone.astro';
         <a id="download">Download resized image</a>
       </div>
     </section>
+
+    <ToolContent {...{"intro":"Resize an image by entering its output width and height in pixels. The aspect-ratio lock helps prevent accidental stretching, and the browser creates the output without uploading the source.","steps":["Select a supported image to read its original pixel dimensions.","Enter a new width or height. Keep the aspect-ratio option enabled to calculate the other dimension proportionally.","Choose PNG, JPEG, or WebP, then resize and download the result."],"useCases":["Preparing images for website layouts with exact pixel requirements.","Creating smaller dimensions for profile pictures or thumbnails.","Matching image dimensions for presentations and documents."],"faqs":[{"question":"What does keeping the aspect ratio do?","answer":"It preserves the original width-to-height proportion so the image is not visibly stretched or squashed."},{"question":"Can I enlarge a small image?","answer":"Yes, but enlarging does not add real detail. The output may look softer or pixelated compared with the original."},{"question":"Which output format should I choose?","answer":"Use JPEG for photographs, PNG for crisp graphics or transparency, and WebP when you want a modern web-friendly format."}],"related":[{"href":"/tools/image-cropper/","label":"Image Cropper","description":"Remove unwanted edges"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Reduce file size"}]}} />
   </main>
   <style>[hidden] { display:none !important; }</style>
   <script>

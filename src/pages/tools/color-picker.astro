@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
+import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Color Picker" description="Pick exact HEX and RGB colors from any JPG, PNG or WebP image locally in your browser.">
   <main class="page-main container">
@@ -19,6 +20,8 @@ import FileDropzone from '../../components/FileDropzone.astro';
         </div>
       </div>
     </section>
+
+    <ToolContent {...{"intro":"Sample a pixel from an image and read its HEX and RGB color values. Click the image to inspect a location, or focus the image and press Enter to sample its center.","steps":["Choose a JPG, PNG, or WebP image from your device.","Click the pixel whose color you want to inspect. The preview is scaled to fit the page, but sampling maps the click back to the source image coordinates.","Copy the displayed HEX value, or use the RGB value in your design or code."],"useCases":["Picking a color from a brand reference or screenshot.","Finding a background or accent color from a photograph.","Translating a visual color into a CSS HEX or RGB value."],"faqs":[{"question":"What is the difference between HEX and RGB?","answer":"HEX expresses red, green, and blue channel values in hexadecimal notation, while RGB writes the three channel values as numbers from 0 to 255."},{"question":"Why can a sampled color look different on another screen?","answer":"Display calibration, color profiles, and browser rendering can affect how colors appear. The values represent the pixel data available to the browser."},{"question":"Can I use the sampled HEX value in CSS?","answer":"Yes. For example, use color: #2F8058; or background-color: #2F8058; in a CSS rule."}],"related":[{"href":"/tools/image-to-base64/","label":"Image to Base64","description":"Encode an image as text"},{"href":"/tools/image-cropper/","label":"Image Cropper","description":"Focus on a specific area"}]}} />
   </main>
   <style>
     .color-result { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid #e5eae5; border-radius:12px; }

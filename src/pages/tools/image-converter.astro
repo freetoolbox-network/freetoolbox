@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
+import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Converter" description="Convert JPG, PNG and WebP images in your browser. Your files are never uploaded.">
   <main class="page-main container">
@@ -19,6 +20,8 @@ import FileDropzone from '../../components/FileDropzone.astro';
         <a id="download">Download converted image</a>
       </div>
     </section>
+
+    <ToolContent {...{"intro":"Convert between JPEG, PNG, and WebP formats directly in your browser. Format conversion can help match upload requirements or prepare an image for a particular website or workflow.","steps":["Choose a JPG, PNG, or WebP image from your device.","Select the format you need: WebP, JPEG, or PNG.","Convert the image, check the output preview and file details, then download the new file."],"useCases":["Changing a photo to WebP for a modern website.","Saving a graphic as PNG when transparency is important.","Creating a JPEG copy for services that do not accept WebP."],"faqs":[{"question":"Will converting to JPEG keep transparency?","answer":"No. JPEG does not support transparency. Transparent areas are filled with white in the JPEG output."},{"question":"Does changing a format improve image quality?","answer":"Not automatically. Conversion changes the file encoding; lossy formats such as JPEG and WebP may discard some image data."},{"question":"Are my images uploaded during conversion?","answer":"No. The conversion runs in your browser and the source file stays on your device."}],"related":[{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Reduce image file size"},{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Set exact pixel dimensions"}]}} />
   </main>
   <script>
     import { convertImage } from '../../features/image/converter';

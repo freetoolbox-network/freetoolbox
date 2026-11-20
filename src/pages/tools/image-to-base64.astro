@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
+import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image to Base64" description="Convert JPG, PNG and WebP images to Base64 data URLs locally in your browser.">
   <main class="page-main container">
@@ -18,6 +19,8 @@ import FileDropzone from '../../components/FileDropzone.astro';
         <a id="download" download="image-data-url.txt" style="margin-left:14px">Download as text file</a>
       </div>
     </section>
+
+    <ToolContent {...{"intro":"Encode an image as a Base64 data URL. The result includes the MIME type prefix and can be copied into HTML, CSS, or development tools that accept data URLs.","steps":["Select a JPG, PNG, or WebP image within the upload limits.","Wait for the browser to encode the file and display the complete data URL.","Copy the value or download it as a plain-text file. Treat the data URL like the original image: it may contain private visual information."],"useCases":["Embedding a small decorative image in a prototype or HTML demo.","Testing data URL handling in front-end code.","Moving image data through a text-based development workflow."],"faqs":[{"question":"What is a data URL?","answer":"A data URL is text that contains a media type and encoded data, allowing supported browsers and tools to use the image without a separate image file."},{"question":"Why is the Base64 result larger than my image?","answer":"Base64 represents binary data using text characters and typically increases the encoded size by roughly one third, before any additional data URL overhead."},{"question":"Should I Base64-encode large photos for websites?","answer":"Usually not. Large data URLs increase document size and memory use. For production websites, a normal image file is generally easier to cache and maintain."}],"related":[{"href":"/tools/image-converter/","label":"Image Converter","description":"Change the image format"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Reduce the source file size"}]}} />
   </main>
   <style>[hidden] { display:none !important; }</style>
   <script>

@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
+import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Cropper" description="Crop JPG, PNG and WebP images locally in your browser. Your images are never uploaded.">
   <main class="page-main container">
@@ -33,6 +34,8 @@ import FileDropzone from '../../components/FileDropzone.astro';
         <a id="download">Download cropped image</a>
       </div>
     </section>
+
+    <ToolContent {...{"intro":"Crop an image by specifying the rectangle you want to keep. Enter the left and top coordinates plus the crop width and height; all values are measured in pixels from the image's top-left corner.","steps":["Choose a supported image and wait for its original dimensions to appear.","Set Left (X) and Top (Y) to position the crop rectangle, then enter its width and height.","Keep the rectangle inside the original image bounds, choose an output format, and crop the image.","Preview the cropped result and download it."],"useCases":["Removing distracting borders or empty space around a subject.","Preparing a consistent image area for product listings or profile photos.","Extracting one section of a screenshot or diagram."],"faqs":[{"question":"What do X and Y mean?","answer":"X is the horizontal distance from the left edge; Y is the vertical distance from the top edge. Both are measured in pixels."},{"question":"Why is my crop rejected?","answer":"The crop rectangle must have positive dimensions and fit entirely inside the original image. Check that X plus width and Y plus height do not exceed the source dimensions."},{"question":"Does cropping upload my image?","answer":"No. The image is decoded and cropped locally in your browser."}],"related":[{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Change the cropped dimensions"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Make the result smaller"}]}} />
   </main>
   <style>
     .crop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }

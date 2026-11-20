@@ -1,0 +1,25 @@
+---
+interface Props {
+  intro: string;
+  steps: string[];
+  useCases: string[];
+  faqs: { question: string; answer: string }[];
+  related: { href: string; label: string; description: string }[];
+}
+const { intro, steps, useCases, faqs, related } = Astro.props;
+---
+<section class="tool-content" aria-label="How to use this image tool">
+  <div class="tool-content__intro"><h2>How it works</h2><p>{intro}</p></div>
+  <div class="tool-content__grid">
+    <section><h3>How to use it</h3><ol>{steps.map((step) => <li>{step}</li>)}</ol></section>
+    <section><h3>When to use this tool</h3><ul>{useCases.map((item) => <li>{item}</li>)}</ul></section>
+  </div>
+  <section class="tool-faq">
+    <h2>Frequently asked questions</h2>
+    {faqs.map((faq) => <details><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+  </section>
+  <nav class="related-tools" aria-label="Related image tools">
+    <h2>Related tools</h2>
+    <div>{related.map((tool) => <a href={tool.href}><strong>{tool.label}</strong><span>{tool.description}</span></a>)}</div>
+  </nav>
+</section>

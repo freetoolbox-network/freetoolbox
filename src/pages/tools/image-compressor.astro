@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
+import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Compressor" description="Compress JPG, PNG and WebP images locally in your browser. Your images are not uploaded.">
   <main class="page-main container">
@@ -20,6 +21,8 @@ import FileDropzone from '../../components/FileDropzone.astro';
         <a id="download" download="compressed-image.jpg">Download compressed image</a>
       </div>
     </section>
+
+    <ToolContent {...{"intro":"Image compression reduces file size so images load faster and are easier to share. This tool exports a JPEG copy in your browser; the original file is not changed.","steps":["Choose a JPG, PNG, or WebP image within the file limits.","Adjust the quality slider. Lower quality usually creates a smaller file, while higher quality preserves more detail.","Review the original and compressed file sizes, then download the JPEG copy if the result suits your needs."],"useCases":["Reducing image weight before adding photos to a website.","Preparing smaller image attachments for email or messaging.","Creating lighter JPEG copies for faster page loading."],"faqs":[{"question":"Will compression change my original image?","answer":"No. The tool creates a separate downloadable JPEG file and leaves your source file untouched."},{"question":"Why can the compressed file be larger?","answer":"JPEG may be larger than an already optimized WebP or small PNG. Try a lower quality setting, or keep the original when it is smaller."},{"question":"Does this tool upload my photo?","answer":"No. Image decoding and compression run locally in your browser; the file is not sent to our server."}],"related":[{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Change pixel dimensions"},{"href":"/tools/image-converter/","label":"Image Converter","description":"Export to JPG, PNG or WebP"}]}} />
   </main>
   <style>[hidden] { display:none !important; }</style>
   <script>
