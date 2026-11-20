@@ -1,0 +1,23 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { tools } from '../config/tools';
+---
+<MainLayout title="Free Online Image Tools" description="Compress, resize, convert and edit images with free browser-based tools. Your files stay on your device.">
+  <main>
+    <section class="hero container">
+      <span class="eyebrow">Simple · Free · Private</span>
+      <h1>Everyday image tools. Made easy.</h1>
+      <p>Compress, resize and convert images right in your browser. No account, no uploads, no complicated software.</p>
+    </section>
+    <section class="container" id="tools" aria-labelledby="tools-heading">
+      <h2 class="section-heading" id="tools-heading">Explore image tools</h2>
+      <div class="tool-grid">
+        {tools.map((tool) => <a class="tool-card" href={tool.status === 'available' ? `/tools/${tool.slug}/` : '#tools'} aria-label={tool.name}>
+          <h3>{tool.name}</h3>
+          <p>{tool.description}</p>
+          <span class:list={['tool-status', { soon: tool.status !== 'available' }]}>{tool.status === 'available' ? 'Use tool →' : 'Coming soon'}</span>
+        </a>)}
+      </div>
+    </section>
+  </main>
+</MainLayout>
