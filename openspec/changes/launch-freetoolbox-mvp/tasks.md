@@ -32,7 +32,7 @@
 
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
 - [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
-- [ ] Add browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
+- [x] Add Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows (CI execution required).
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [ ] Verify keyboard access, mobile layout, and error handling.
 - [ ] Test on current desktop and mobile browsers.
