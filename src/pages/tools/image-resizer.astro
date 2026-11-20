@@ -28,6 +28,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
       </div>
     </section>
   </main>
+  <style>[hidden] { display:none !important; }</style>
   <script>
     import { resizeImage } from '../../features/image/resizer';
     import { formatBytes, replaceObjectUrl } from '../../lib/image-export';
@@ -55,8 +56,12 @@ import MainLayout from '../../layouts/MainLayout.astro';
       const file = fileInput.files?.[0];
       revision++;
       result?.setAttribute('hidden', '');
+      dimensions?.setAttribute('hidden', '');
+      sourceWidth = 0;
+      sourceHeight = 0;
+      if (button) button.disabled = true;
       if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
-      if (!file) { button && (button.disabled = true); return; }
+      if (!file) return;
       const error = validateImageFile(file);
       if (error) { if (status) status.textContent = error; fileInput.value = ''; button && (button.disabled = true); return; }
       const currentRevision = revision;
