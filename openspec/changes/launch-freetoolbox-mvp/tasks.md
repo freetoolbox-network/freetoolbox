@@ -21,7 +21,7 @@
 - [x] Image Compressor: local processing, quality control, preview, size comparison, and download.
 - [x] Image Resizer: dimensions, aspect-ratio lock, output format, preview, and download.
 - [x] Image Converter: JPEG, PNG, and WebP conversion with transparency handling.
-- [ ] Add automated unit tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
+- [ ] Add automated unit tests for compressor, resizer, converter, cropper, Base64, and color picker workflows (core browser workflows are currently covered by E2E; pure-function unit coverage remains a follow-up).
 
 ## P3 — Additional tools
 
@@ -34,6 +34,7 @@
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
 - [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
+- [ ] Verify actual output pixels, alpha handling, exact resized/cropped dimensions, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E (tests added; awaiting CI result).
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, upload error handling, and drag-and-drop upload in Chromium E2E tests.
 - [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
