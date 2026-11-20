@@ -130,7 +130,7 @@ test('all six tools fit a narrow mobile viewport without horizontal scrolling', 
 
   for (const route of routes) {
     await page.goto(route);
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('main h1')).toBeVisible();
     await expect(page.locator('#image-file')).toBeVisible();
     const hasHorizontalOverflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > document.documentElement.clientWidth,
