@@ -43,19 +43,23 @@ function makePng(): Buffer {
 function makeAlphaPng(): Buffer {
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   const header = Buffer.alloc(13);
-  header.writeUInt32BE(2, 0);
-  header.writeUInt32BE(2, 4);
+  header.writeUInt32BE(8, 0);
+  header.writeUInt32BE(8, 4);
   header[8] = 8;
   header[9] = 6;
-  // Top row: transparent pixel, opaque red pixel. Bottom row: opaque green, opaque blue.
-  const pixels = Buffer.from([
-    0, 0, 0, 0, 0, 255, 0, 0, 255,
-    0, 0, 255, 0, 255, 0, 0, 255, 255,
-  ]);
+  const rows: number[] = [];
+  for (let y = 0; y < 8; y++) {
+    rows.push(0); // PNG filter: None
+    for (let x = 0; x < 8; x++) {
+      // A 4x4 transparent block gives JPEG chroma subsampling room to settle
+      // before the sampled white pixel, away from the opaque red boundary.
+      rows.push(...(x < 4 && y < 4 ? [0, 0, 0, 0] : [255, 0, 0, 255]));
+    }
+  }
   return Buffer.concat([
     signature,
     pngChunk('IHDR', header),
-    pngChunk('IDAT', deflateSync(pixels)),
+    pngChunk('IDAT', deflateSync(Buffer.from(rows))),
     pngChunk('IEND', Buffer.alloc(0)),
   ]);
 }
@@ -172,9 +176,20 @@ test('compressor exports a readable JPEG at the source dimensions and flattens t
     return result;
   }, href);
   expect(output.type).toBe('image/jpeg');
-  expect(output.width).toBe(2);
-  expect(output.height).toBe(2);
-  expect(output.pixels.slice(0, 3).every(channel => channel >= 150)).toBe(true);
+  expect(output.width).toBe(8);
+  expect(output.height).toBe(8);
+  const transparentAreaPixel = await page.evaluate(async (url) => {
+    const bitmap = await createImageBitmap(await (await fetch(url!)).blob());
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const pixel = Array.from(context.getImageData(1, 1, 1, 1).data);
+    bitmap.close();
+    return pixel;
+  }, href);
+  expect(transparentAreaPixel.slice(0, 3).every(channel => channel >= 245)).toBe(true);
 });
 
 test('resizer output has the exact requested pixel dimensions and preserves aspect ratio', async ({ page }) => {
