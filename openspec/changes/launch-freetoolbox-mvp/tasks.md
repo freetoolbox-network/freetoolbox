@@ -4,7 +4,7 @@
 
 - [x] Create repository and initialize Astro + TypeScript.
 - [x] Record product scope and architecture in OpenSpec.
-- [ ] Verify a clean production build and CI result on the latest main commit.
+- [x] Verify a clean production build and CI result on the latest main commit.
 
 ## P1 — Website shell
 
@@ -24,7 +24,7 @@
 
 ## P3 — Additional tools
 
-- [ ] Image Cropper: crop selection and output download.
+- [x] Image Cropper: crop coordinates and dimensions, local processing, preview, and download.
 - [ ] Image to Base64: encode locally and copy result.
 - [ ] Color Picker: sample pixels from a locally loaded image.
 
