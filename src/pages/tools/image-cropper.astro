@@ -1,0 +1,143 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+---
+<MainLayout title="Image Cropper" description="Crop JPG, PNG and WebP images locally in your browser. Your images are never uploaded.">
+  <main class="page-main container">
+    <div style="text-align:center">
+      <span class="eyebrow">Free image tool</span>
+      <h1>Image Cropper</h1>
+      <p>Choose the exact crop area by setting its position and dimensions. Your image stays on your device.</p>
+    </div>
+    <section class="tool-panel" aria-label="Image cropper">
+      <label for="image-file"><strong>Choose an image</strong></label>
+      <p><small>JPG, PNG or WebP · Maximum 20 MB · Processed locally</small></p>
+      <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" />
+      <p id="source-info" role="status" aria-live="polite">Select an image to get started.</p>
+      <div id="crop-controls" hidden>
+        <img id="source-preview" alt="Original image" style="display:block;max-width:100%;max-height:320px;object-fit:contain;margin:16px auto;border-radius:10px" />
+        <div class="crop-grid">
+          <label for="crop-x">Left (X)<input id="crop-x" type="number" min="0" value="0" /></label>
+          <label for="crop-y">Top (Y)<input id="crop-y" type="number" min="0" value="0" /></label>
+          <label for="crop-width">Width (px)<input id="crop-width" type="number" min="1" /></label>
+          <label for="crop-height">Height (px)<input id="crop-height" type="number" min="1" /></label>
+        </div>
+        <label for="format" style="display:block;margin-top:18px">Output format</label>
+        <select id="format">
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+        </select>
+        <p><small>JPEG fills transparent areas with white.</small></p>
+        <button id="crop" type="button" style="margin-top:16px">Crop image</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="result" hidden>
+        <img id="preview" alt="Cropped image preview" style="display:block;max-width:100%;max-height:420px;margin:16px auto;border-radius:12px" />
+        <p id="details"></p>
+        <a id="download">Download cropped image</a>
+      </div>
+    </section>
+  </main>
+  <style>
+    .crop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .crop-grid label { display:grid; gap:6px; font-size:.9rem; }
+    .crop-grid input { width:100%; min-width:0; padding:10px; border:1px solid #dce3dd; border-radius:8px; }
+    @media(max-width:480px) { .crop-grid { grid-template-columns:1fr; } }
+    [hidden] { display:none !important; }
+  </style>
+  <script>
+    import { cropImage } from '../../features/image/cropper';
+    import { formatBytes, replaceObjectUrl } from '../../lib/image-export';
+    import { validateImageFile } from '../../lib/file-validation';
+    import { loadImage } from '../../lib/image-loader';
+
+    const fileInput = document.querySelector<HTMLInputElement>('#image-file');
+    const controls = document.querySelector<HTMLElement>('#crop-controls');
+    const sourcePreview = document.querySelector<HTMLImageElement>('#source-preview');
+    const sourceInfo = document.querySelector<HTMLElement>('#source-info');
+    const xInput = document.querySelector<HTMLInputElement>('#crop-x');
+    const yInput = document.querySelector<HTMLInputElement>('#crop-y');
+    const widthInput = document.querySelector<HTMLInputElement>('#crop-width');
+    const heightInput = document.querySelector<HTMLInputElement>('#crop-height');
+    const format = document.querySelector<HTMLSelectElement>('#format');
+    const button = document.querySelector<HTMLButtonElement>('#crop');
+    const status = document.querySelector<HTMLElement>('#status');
+    const result = document.querySelector<HTMLElement>('#result');
+    const preview = document.querySelector<HTMLImageElement>('#preview');
+    const details = document.querySelector<HTMLElement>('#details');
+    const download = document.querySelector<HTMLAnchorElement>('#download');
+    let sourceUrl: string | null = null;
+    let outputUrl: string | null = null;
+    let sourceWidth = 0;
+    let sourceHeight = 0;
+    let revision = 0;
+
+    fileInput?.addEventListener('change', async () => {
+      const currentRevision = ++revision;
+      result?.setAttribute('hidden', '');
+      controls?.setAttribute('hidden', '');
+      if (sourceUrl) { URL.revokeObjectURL(sourceUrl); sourceUrl = null; }
+      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      const error = validateImageFile(file);
+      if (error) {
+        if (sourceInfo) sourceInfo.textContent = error;
+        fileInput.value = '';
+        return;
+      }
+      if (sourceInfo) sourceInfo.textContent = 'Reading image dimensions…';
+      try {
+        const loaded = await loadImage(file);
+        if (currentRevision !== revision) { loaded.bitmap.close(); return; }
+        sourceWidth = loaded.width;
+        sourceHeight = loaded.height;
+        loaded.bitmap.close();
+        sourceUrl = URL.createObjectURL(file);
+        if (sourcePreview) sourcePreview.src = sourceUrl;
+        if (widthInput) widthInput.value = String(sourceWidth);
+        if (heightInput) heightInput.value = String(sourceHeight);
+        if (sourceInfo) sourceInfo.textContent = `Image size: ${sourceWidth} × ${sourceHeight} px. Set the crop rectangle below.`;
+        controls?.removeAttribute('hidden');
+      } catch (error) {
+        if (sourceInfo) sourceInfo.textContent = error instanceof Error ? error.message : 'Could not read this image.';
+      }
+    });
+
+    button?.addEventListener('click', async () => {
+      const file = fileInput?.files?.[0];
+      if (!file || !xInput || !yInput || !widthInput || !heightInput || !format) return;
+      const currentRevision = revision;
+      const x = Number(xInput.value);
+      const y = Number(yInput.value);
+      const width = Number(widthInput.value);
+      const height = Number(heightInput.value);
+      if (![x, y, width, height].every(Number.isSafeInteger) || x < 0 || y < 0 || width < 1 || height < 1 || x + width > sourceWidth || y + height > sourceHeight) {
+        if (status) status.textContent = `Enter a valid crop inside the image bounds (${sourceWidth} × ${sourceHeight} px).`;
+        return;
+      }
+      button.disabled = true;
+      if (status) status.textContent = 'Cropping locally…';
+      try {
+        const output = await cropImage(file, { x, y, width, height, outputType: format.value as 'image/png' | 'image/jpeg' | 'image/webp' });
+        if (currentRevision !== revision) return;
+        outputUrl = replaceObjectUrl(outputUrl, output.blob);
+        const ext = output.outputType === 'image/jpeg' ? 'jpg' : output.outputType.split('/')[1];
+        if (preview) preview.src = outputUrl;
+        if (download) { download.href = outputUrl; download.download = `cropped-image.${ext}`; }
+        if (details) details.textContent = `${width} × ${height} px · ${ext.toUpperCase()} · ${formatBytes(output.blob.size)}`;
+        result?.removeAttribute('hidden');
+        if (status) status.textContent = 'Crop complete. Download your image below.';
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'Could not crop this image.';
+      } finally {
+        if (currentRevision === revision) button.disabled = false;
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+    });
+  </script>
+</MainLayout>
