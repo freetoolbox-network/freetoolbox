@@ -23,8 +23,8 @@ describe('validateImageFile', () => {
   });
 
   it('supports narrower per-tool limits and allowed types', () => {
-    const file = new File([new Uint8Array([1, 2, 3, 4])], 'photo.png', { type: 'image/png' });
-    expect(validateImageFile(file, { maxBytes: 3 })).toContain('0 MB limit');
+    const file = new File([new Uint8Array(1024 * 1024 + 1)], 'photo.png', { type: 'image/png' });
+    expect(validateImageFile(file, { maxBytes: 1024 * 1024 })).toContain('1 MB limit');
     expect(validateImageFile(file, { allowedTypes: ['image/jpeg'] })).toContain('Unsupported image format');
   });
 
