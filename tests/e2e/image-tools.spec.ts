@@ -39,6 +39,35 @@ function makePng(): Buffer {
   ]);
 }
 
+
+function makeAlphaPng(): Buffer {
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(2, 0);
+  header.writeUInt32BE(2, 4);
+  header[8] = 8;
+  header[9] = 6;
+  // Top row: transparent pixel, opaque red pixel. Bottom row: opaque green, opaque blue.
+  const pixels = Buffer.from([
+    0, 0, 0, 0, 0, 255, 0, 0, 255,
+    0, 0, 255, 0, 255, 0, 0, 255, 255,
+  ]);
+  return Buffer.concat([
+    signature,
+    pngChunk('IHDR', header),
+    pngChunk('IDAT', deflateSync(pixels)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+async function uploadAlphaPng(page: Page): Promise<void> {
+  await page.locator('#image-file').setInputFiles({
+    name: 'alpha-sample.png',
+    mimeType: 'image/png',
+    buffer: makeAlphaPng(),
+  });
+}
+
 async function uploadPng(page: Page): Promise<void> {
   await page.locator('#image-file').setInputFiles({
     name: 'sample.png',
@@ -120,6 +149,156 @@ test('color picker samples a pixel with keyboard access', async ({ page }) => {
   await expect(page.locator('#hex')).not.toHaveText('#------');
   await expect(page.locator('#rgb')).toContainText('rgb');
   await expect(page.getByRole('button', { name: 'Copy HEX' })).toBeEnabled();
+});
+
+
+test('compressor exports a readable JPEG at the source dimensions and flattens transparency to white', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await uploadAlphaPng(page);
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  const href = await page.locator('#download').getAttribute('href');
+  const output = await page.evaluate(async (url) => {
+    const response = await fetch(url!);
+    const blob = await response.blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const pixels = Array.from(context.getImageData(0, 0, 2, 2).data);
+    const result = { type: blob.type, width: bitmap.width, height: bitmap.height, pixels };
+    bitmap.close();
+    return result;
+  }, href);
+  expect(output.type).toBe('image/jpeg');
+  expect(output.width).toBe(2);
+  expect(output.height).toBe(2);
+  expect(output.pixels.slice(0, 3).every(channel => channel >= 245)).toBe(true);
+});
+
+test('resizer output has the exact requested pixel dimensions and preserves aspect ratio', async ({ page }) => {
+  await page.goto('/tools/image-resizer/');
+  await uploadPng(page);
+  await expect(page.locator('#dimensions')).toBeVisible();
+  await page.locator('#width').fill('6');
+  await expect(page.locator('#height')).toHaveValue('6');
+  await page.getByRole('button', { name: 'Resize image' }).click();
+  await expect(page.locator('#status')).toContainText('Resize complete', { timeout: 15_000 });
+  const href = await page.locator('#download').getAttribute('href');
+  const dimensions = await page.evaluate(async (url) => {
+    const bitmap = await createImageBitmap(await (await fetch(url!)).blob());
+    const result = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return result;
+  }, href);
+  expect(dimensions).toEqual({ width: 6, height: 6 });
+});
+
+test('converter preserves PNG alpha and fills transparent JPEG pixels with white', async ({ page }) => {
+  await page.goto('/tools/image-converter/');
+  await uploadAlphaPng(page);
+  await page.locator('#format').selectOption('image/png');
+  await page.getByRole('button', { name: 'Convert image' }).click();
+  await expect(page.locator('#status')).toContainText('Conversion complete', { timeout: 15_000 });
+  let href = await page.locator('#download').getAttribute('href');
+  const png = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const alpha = context.getImageData(0, 0, 1, 1).data[3];
+    bitmap.close();
+    return { type: blob.type, alpha };
+  }, href);
+  expect(png.type).toBe('image/png');
+  expect(png.alpha).toBe(0);
+
+  await page.locator('#format').selectOption('image/jpeg');
+  await page.getByRole('button', { name: 'Convert image' }).click();
+  await expect(page.locator('#status')).toContainText('Conversion complete', { timeout: 15_000 });
+  href = await page.locator('#download').getAttribute('href');
+  const jpeg = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+    bitmap.close();
+    return { type: blob.type, pixel };
+  }, href);
+  expect(jpeg.type).toBe('image/jpeg');
+  expect(jpeg.pixel.slice(0, 3).every(channel => channel >= 245)).toBe(true);
+});
+
+test('cropper returns the selected source pixel and rejects rectangles outside source bounds', async ({ page }) => {
+  await page.goto('/tools/image-cropper/');
+  await uploadPng(page);
+  await expect(page.locator('#crop-controls')).toBeVisible();
+  await page.locator('#crop-x').fill('1');
+  await page.locator('#crop-y').fill('0');
+  await page.locator('#crop-width').fill('1');
+  await page.locator('#crop-height').fill('1');
+  await page.getByRole('button', { name: 'Crop image' }).click();
+  await expect(page.locator('#status')).toContainText('Crop complete', { timeout: 15_000 });
+  let href = await page.locator('#download').getAttribute('href');
+  const cropped = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+    const result = { type: blob.type, width: bitmap.width, height: bitmap.height, pixel };
+    bitmap.close();
+    return result;
+  }, href);
+  expect(cropped).toEqual({ type: 'image/png', width: 1, height: 1, pixel: [0, 255, 0, 255] });
+
+  await page.locator('#crop-x').fill('2');
+  await page.locator('#crop-y').fill('0');
+  await page.locator('#crop-width').fill('1');
+  await page.locator('#crop-height').fill('1');
+  await page.getByRole('button', { name: 'Crop image' }).click();
+  await expect(page.locator('#status')).toContainText('valid crop inside the image bounds');
+  await expect(page.locator('#result')).toBeVisible();
+});
+
+test('Base64 output decodes byte-for-byte to the original image file', async ({ page }) => {
+  await page.goto('/tools/image-to-base64/');
+  const source = makePng();
+  await page.locator('#image-file').setInputFiles({
+    name: 'byte-check.png', mimeType: 'image/png', buffer: source,
+  });
+  await expect(page.locator('#status')).toContainText('Encoding complete', { timeout: 15_000 });
+  const dataUrl = await page.locator('#base64-output').inputValue();
+  const expected = source.toString('base64');
+  expect(dataUrl).toBe(`data:image/png;base64,${expected}`);
+  const decoded = await page.evaluate((value) => {
+    const encoded = value.split(',')[1];
+    const binary = atob(encoded);
+    return Array.from(binary, character => character.charCodeAt(0));
+  }, dataUrl);
+  expect(Buffer.from(decoded)).toEqual(source);
+});
+
+test('color picker maps clicks on a scaled preview to the correct source pixel', async ({ page }) => {
+  await page.goto('/tools/color-picker/');
+  await uploadPng(page);
+  await expect(page.locator('#picker')).toBeVisible({ timeout: 15_000 });
+  const image = page.locator('#source-image');
+  await image.evaluate(element => {
+    (element as HTMLImageElement).style.width = '200px';
+    (element as HTMLImageElement).style.height = '200px';
+  });
+  await image.click({ position: { x: 150, y: 50 } });
+  await expect(page.locator('#hex')).toHaveText('#00FF00');
+  await expect(page.locator('#rgb')).toHaveText('rgb(0, 255, 0)');
 });
 
 test('rejects an unsupported upload without exposing a result', async ({ page }) => {
