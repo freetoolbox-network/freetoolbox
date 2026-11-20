@@ -39,7 +39,10 @@
 
 ## P5 — Release
 
-- [ ] Configure Cloudflare Pages deployment.
+- [x] Configure Cloudflare Pages Direct Upload deployment through GitHub Actions.
+- [x] Complete first production deployment and verify the assigned Pages hostname.
+- [x] Align canonical URLs, robots.txt, and sitemap with the assigned production hostname.
+- [ ] Review policy wording before public launch.
 - [ ] Configure analytics only after selecting the property/provider.
 - [ ] Apply for and configure Monetag only after the site is complete and reviewed.
 - [x] Keep ads disabled until explicit production configuration.
@@ -47,4 +50,5 @@
 ## P6 — Operations
 
 - [ ] Add lightweight traffic and error reporting.
+- [x] Document deployment, production hostname, smoke checks, and rollback.
 - [ ] Document maintenance and content-quality process.

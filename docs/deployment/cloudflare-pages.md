@@ -25,12 +25,13 @@ Every push to `main` runs the full validation pipeline:
 4. Verify that the Cloudflare API token is active.
 5. Check the Cloudflare Pages project. If it does not exist, the workflow creates the `freetoolbox` project with `main` as its production branch.
 6. Wrangler uploads the already-validated static build to Cloudflare Pages.
+7. Verify the production homepage, robots file, and sitemap after deployment.
 
 Pull requests run validation but never deploy. A failed validation blocks deployment. The deployment job checks credentials before making Cloudflare changes and never prints the token.
 
-The production URL is expected to be:
+Cloudflare assigned the Pages hostname below because the shorter `freetoolbox.pages.dev` hostname is already occupied by a different site. Use this assigned hostname consistently for production URLs until a custom domain is configured:
 
-- `https://freetoolbox.pages.dev`
+- `https://freetoolbox-1lw.pages.dev`
 
 ## Troubleshooting authorization
 
@@ -49,13 +50,13 @@ If token verification succeeds but the Pages project lookup returns an authoriza
 1. Review the Privacy Policy, Terms, and Contact details before promoting the site publicly. Terms still need jurisdiction-specific legal review.
 2. Open the production URL and check the homepage and all six tool routes.
 3. Test file selection, processing, preview, copy, and download in desktop and mobile browsers.
-4. Verify `/robots.txt` and `/sitemap.xml` load successfully.
+4. Verify `/robots.txt` and `/sitemap.xml` load successfully and reference the assigned production hostname.
 5. Confirm images are processed locally and are not uploaded.
 6. Keep advertising disabled. Monetag is intentionally not configured in this release; add it only after the site content, policies, and user experience have been reviewed and the advertising account has approved the site.
 
 ## Custom domain
 
-Configure a custom domain only after DNS and ownership are ready. If the production hostname changes, update the canonical URL, Open Graph URL, sitemap, and robots sitemap URL together.
+Configure a custom domain only after DNS and ownership are ready. If the production hostname changes, update `astro.config.mjs`, `src/config/site.ts`, the sitemap, and the robots sitemap URL together.
 
 ## Rollback
 
