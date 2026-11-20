@@ -1,0 +1,85 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+---
+<MainLayout title="Image to Base64" description="Convert JPG, PNG and WebP images to Base64 data URLs locally in your browser.">
+  <main class="page-main container">
+    <div style="text-align:center">
+      <span class="eyebrow">Free image tool</span>
+      <h1>Image to Base64</h1>
+      <p>Convert an image into a Base64 data URL for HTML, CSS, or development use. Nothing is uploaded.</p>
+    </div>
+    <section class="tool-panel" aria-label="Image to Base64 converter">
+      <label for="image-file"><strong>Choose an image</strong></label>
+      <p><small>JPG, PNG or WebP · Maximum 20 MB · Processed locally</small></p>
+      <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" />
+      <p id="status" role="status" aria-live="polite">Select an image to get started.</p>
+      <div id="result" hidden>
+        <label for="base64-output"><strong>Base64 data URL</strong></label>
+        <textarea id="base64-output" readonly rows="9" spellcheck="false" style="display:block;width:100%;margin-top:10px;padding:12px;border:1px solid #dce3dd;border-radius:10px;font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere"></textarea>
+        <p id="details"></p>
+        <button id="copy" type="button">Copy Base64</button>
+        <a id="download" download="image-data-url.txt" style="margin-left:14px">Download as text file</a>
+      </div>
+    </section>
+  </main>
+  <style>[hidden] { display:none !important; }</style>
+  <script>
+    import { imageToDataUrl } from '../../features/image/base64';
+    import { formatBytes } from '../../lib/image-export';
+
+    const fileInput = document.querySelector<HTMLInputElement>('#image-file');
+    const status = document.querySelector<HTMLElement>('#status');
+    const result = document.querySelector<HTMLElement>('#result');
+    const output = document.querySelector<HTMLTextAreaElement>('#base64-output');
+    const details = document.querySelector<HTMLElement>('#details');
+    const copy = document.querySelector<HTMLButtonElement>('#copy');
+    const download = document.querySelector<HTMLAnchorElement>('#download');
+    let revision = 0;
+    let outputUrl: string | null = null;
+
+    fileInput?.addEventListener('change', async () => {
+      const currentRevision = ++revision;
+      result?.setAttribute('hidden', '');
+      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
+      const file = fileInput.files?.[0];
+      if (!file) {
+        if (status) status.textContent = 'Select an image to get started.';
+        return;
+      }
+      if (status) status.textContent = 'Encoding locally…';
+      if (fileInput) fileInput.disabled = true;
+      if (copy) copy.disabled = true;
+      try {
+        const dataUrl = await imageToDataUrl(file);
+        if (currentRevision !== revision) return;
+        if (output) output.value = dataUrl;
+        if (details) details.textContent = `Original file: ${formatBytes(file.size)} · Base64 data URL: ${formatBytes(new Blob([dataUrl]).size)}`;
+        const textBlob = new Blob([dataUrl], { type: 'text/plain;charset=utf-8' });
+        outputUrl = URL.createObjectURL(textBlob);
+        if (download) download.href = outputUrl;
+        result?.removeAttribute('hidden');
+        if (status) status.textContent = 'Encoding complete. Copy the data URL or download it as a text file.';
+      } catch (error) {
+        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not encode this image.';
+      } finally {
+        if (currentRevision === revision && fileInput) fileInput.disabled = false;
+        if (currentRevision === revision && copy) copy.disabled = false;
+      }
+    });
+
+    copy?.addEventListener('click', async () => {
+      if (!output?.value) return;
+      try {
+        await navigator.clipboard.writeText(output.value);
+        if (status) status.textContent = 'Base64 data URL copied to clipboard.';
+      } catch {
+        output.focus();
+        output.select();
+        const copied = document.execCommand('copy');
+        if (status) status.textContent = copied ? 'Base64 data URL copied to clipboard.' : 'Select the text above and copy it manually.';
+      }
+    });
+
+    window.addEventListener('pagehide', () => { if (outputUrl) URL.revokeObjectURL(outputUrl); });
+  </script>
+</MainLayout>
