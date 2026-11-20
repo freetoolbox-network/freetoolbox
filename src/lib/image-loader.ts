@@ -1,4 +1,4 @@
-import { MAX_IMAGE_PIXELS } from './file-validation';
+import { MAX_IMAGE_PIXELS, validateImageFileSignature } from './file-validation';
 
 export interface LoadedImage {
   bitmap: ImageBitmap;
@@ -13,6 +13,9 @@ export async function loadImage(
   if (typeof createImageBitmap !== 'function') {
     throw new Error('Your browser does not support local image processing.');
   }
+
+  const signatureError = await validateImageFileSignature(file);
+  if (signatureError) throw new Error(signatureError);
 
   const bitmap = await createImageBitmap(file);
   const pixels = bitmap.width * bitmap.height;
