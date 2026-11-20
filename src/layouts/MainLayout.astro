@@ -1,0 +1,39 @@
+---
+import { siteConfig } from '../config/site';
+import '../styles/global.css';
+interface Props { title?: string; description?: string; }
+const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
+const pageTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f8f6" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">FreeToolBox</a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="/#tools">Tools</a>
+          <a href="/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} FreeToolBox</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/privacy-policy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
