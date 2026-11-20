@@ -59,9 +59,11 @@ import MainLayout from '../../layouts/MainLayout.astro';
       if (!file) { button && (button.disabled = true); return; }
       const error = validateImageFile(file);
       if (error) { if (status) status.textContent = error; fileInput.value = ''; button && (button.disabled = true); return; }
+      const currentRevision = revision;
       if (status) status.textContent = 'Reading image dimensions…';
       try {
         const loaded = await loadImage(file);
+        if (currentRevision !== revision) { loaded.bitmap.close(); return; }
         sourceWidth = loaded.width;
         sourceHeight = loaded.height;
         loaded.bitmap.close();
@@ -71,7 +73,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
         if (button) button.disabled = false;
         if (status) status.textContent = `Original dimensions: ${sourceWidth} × ${sourceHeight} px.`;
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Could not read this image.';
+        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not read this image.';
       }
     });
 
