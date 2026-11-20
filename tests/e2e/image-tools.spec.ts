@@ -114,3 +114,26 @@ test('rejects an unsupported upload without exposing a result', async ({ page })
   await expect(page.locator('#status')).toContainText('Unsupported image format');
   await expect(page.locator('#result')).toBeHidden();
 });
+
+
+test('all six tools fit a narrow mobile viewport without horizontal scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const routes = [
+    '/tools/image-compressor/',
+    '/tools/image-resizer/',
+    '/tools/image-converter/',
+    '/tools/image-cropper/',
+    '/tools/image-to-base64/',
+    '/tools/color-picker/',
+  ];
+
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('#image-file')).toBeVisible();
+    const hasHorizontalOverflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasHorizontalOverflow, `Unexpected horizontal overflow on ${route}`).toBe(false);
+  }
+});
