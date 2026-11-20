@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '../config/site';
+import AdSlot from '../components/AdSlot.astro';
 import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
@@ -23,22 +24,24 @@ const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url).toString();
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/">FreeToolBox</a>
+        <a class="brand" href="/" aria-label="FreeToolBox home"><span class="brand-mark" aria-hidden="true">F</span>FreeToolBox<span class="brand-period">.</span></a>
         <nav class="nav" aria-label="Main navigation">
           <a href="/#tools">Tools</a>
           <a href="/about/">About</a>
         </nav>
       </div>
     </header>
+    <AdSlot placement="top" />
     <slot />
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} FreeToolBox</span>
+        <div class="footer-brand"><a class="brand" href="/">FreeToolBox<span class="brand-period">.</span></a><p>Useful image tools. No fuss.</p></div>
         <nav class="footer-links" aria-label="Footer navigation">
           <a href="/privacy-policy/">Privacy</a>
           <a href="/terms/">Terms</a>
           <a href="/contact/">Contact</a>
         </nav>
+        <span class="copyright">© {new Date().getFullYear()} FreeToolBox</span>
       </div>
     </footer>
   </body>

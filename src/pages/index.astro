@@ -1,23 +1,54 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
+import AdSlot from '../components/AdSlot.astro';
 import { tools } from '../config/tools';
+const toolIcons: Record<string, string> = {
+  'image-compressor': '↘',
+  'image-resizer': '↗',
+  'image-converter': '⇄',
+  'image-cropper': '⌗',
+  'image-to-base64': '</>',
+  'color-picker': '◉',
+};
 ---
 <MainLayout title="Free Online Image Tools" description="Compress, resize, convert and edit images with free browser-based tools. Your files stay on your device.">
   <main>
     <section class="hero container">
-      <span class="eyebrow">Simple · Free · Private</span>
-      <h1>Everyday image tools. Made easy.</h1>
-      <p>Compress, resize and convert images right in your browser. No account, no uploads, no complicated software.</p>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Simple · Free · Private</span>
+      <h1>Everything you need to<br /><span>work with images.</span></h1>
+      <p>Fast, free image tools that run right in your browser. No account, no uploads, no complicated software.</p>
+      <a class="hero-cta" href="#tools">Explore all tools <span aria-hidden="true">↓</span></a>
+      <div class="trust-points" aria-label="Product benefits">
+        <span><b aria-hidden="true">✓</b> 100% in your browser</span>
+        <span><b aria-hidden="true">✓</b> Your files stay private</span>
+        <span><b aria-hidden="true">✓</b> No sign-up required</span>
+      </div>
     </section>
-    <section class="container" id="tools" aria-labelledby="tools-heading">
-      <h2 class="section-heading" id="tools-heading">Explore image tools</h2>
+    <div class="container"><AdSlot placement="inline" /></div>
+    <section class="container tools-section" id="tools" aria-labelledby="tools-heading">
+      <div class="section-intro">
+        <div>
+          <span class="section-kicker">THE TOOLKIT</span>
+          <h2 class="section-heading" id="tools-heading">Find the right tool for the job</h2>
+          <p>Everything is free to use. Pick a tool and get started in seconds.</p>
+        </div>
+        <span class="tool-count">06 tools <span aria-hidden="true">↗</span></span>
+      </div>
       <div class="tool-grid">
         {tools.map((tool) => <a class="tool-card" href={tool.status === 'available' ? `/tools/${tool.slug}/` : '#tools'} aria-label={tool.name}>
-          <h3>{tool.name}</h3>
-          <p>{tool.description}</p>
-          <span class:list={['tool-status', { soon: tool.status !== 'available' }]}>{tool.status === 'available' ? 'Use tool →' : 'Coming soon'}</span>
+          <span class="tool-icon" aria-hidden="true">{toolIcons[tool.slug] ?? '✦'}</span>
+          <span class="tool-card__body">
+            <h3>{tool.name}</h3>
+            <p>{tool.description}</p>
+            <span class:list={['tool-status', { soon: tool.status !== 'available' }]}>{tool.status === 'available' ? 'Open tool' : 'Coming soon'} <span aria-hidden="true">→</span></span>
+          </span>
         </a>)}
       </div>
+    </section>
+    <section class="privacy-strip container">
+      <div class="privacy-mark" aria-hidden="true">⌑</div>
+      <div><h2>Your images never leave your device.</h2><p>All image processing happens locally in your browser. We don't upload or store your files.</p></div>
+      <a href="/about/">Learn about us <span aria-hidden="true">→</span></a>
     </section>
   </main>
 </MainLayout>

@@ -9,8 +9,9 @@
 ## P1 — Website shell
 
 - [x] Add shared layout, global styles, site configuration, and navigation.
-- [x] Build the first responsive homepage and tool-card listing.
+- [x] Build the responsive homepage with a clear visual hierarchy and tool directory.
 - [x] Add About, Privacy Policy, Terms, and Contact pages.
+- [x] Add shared responsive ad-slot placeholders without loading advertising scripts.
 - [ ] Add reusable upload/dropzone and accessible result-state components.
 - [ ] Review policy wording before public launch.
 
@@ -36,6 +37,7 @@
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, and upload error handling in Chromium E2E tests.
 - [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
+- [ ] Run a live production smoke test for all six tools and verify reserved ad slots on mobile and desktop.
 
 ## P5 — Release
 
@@ -51,4 +53,5 @@
 
 - [ ] Add lightweight traffic and error reporting.
 - [x] Document deployment, production hostname, smoke checks, and rollback.
+- [x] Document ad inventory, activation gates, and safe placement principles.
 - [ ] Document maintenance and content-quality process.
