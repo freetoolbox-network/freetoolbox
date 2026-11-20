@@ -35,3 +35,25 @@ export function validateImageFile(
 
   return null;
 }
+
+/**
+ * Check the file's actual container signature instead of trusting only its
+ * browser-reported MIME type.
+ */
+export async function validateImageFileSignature(file: File): Promise<string | null> {
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  let matches = false;
+
+  if (file.type === 'image/jpeg') {
+    matches = header.length >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+  } else if (file.type === 'image/png') {
+    const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    matches = signature.every((byte, index) => header[index] === byte);
+  } else if (file.type === 'image/webp') {
+    matches = header.length >= 12
+      && String.fromCharCode(...header.slice(0, 4)) === 'RIFF'
+      && String.fromCharCode(...header.slice(8, 12)) === 'WEBP';
+  }
+
+  return matches ? null : 'The file contents do not match the selected image format.';
+}
