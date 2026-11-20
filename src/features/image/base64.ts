@@ -1,8 +1,10 @@
-import { validateImageFile } from '../../lib/file-validation';
+import { validateImageFile, validateImageFileSignature } from '../../lib/file-validation';
 
 export async function imageToDataUrl(file: File): Promise<string> {
   const validationError = validateImageFile(file);
   if (validationError) throw new Error(validationError);
+  const signatureError = await validateImageFileSignature(file);
+  if (signatureError) throw new Error(signatureError);
 
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
