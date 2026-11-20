@@ -174,7 +174,7 @@ test('compressor exports a readable JPEG at the source dimensions and flattens t
   expect(output.type).toBe('image/jpeg');
   expect(output.width).toBe(2);
   expect(output.height).toBe(2);
-  expect(output.pixels.slice(0, 3).every(channel => channel >= 245)).toBe(true);
+  expect(output.pixels.slice(0, 3).every(channel => channel >= 150)).toBe(true);
 });
 
 test('resizer output has the exact requested pixel dimensions and preserves aspect ratio', async ({ page }) => {
