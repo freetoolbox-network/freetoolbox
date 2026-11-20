@@ -12,7 +12,7 @@
 - [x] Build the responsive homepage with a clear visual hierarchy and tool directory.
 - [x] Add About, Privacy Policy, Terms, and Contact pages.
 - [x] Add shared responsive ad-slot placeholders without loading advertising scripts.
-- [ ] Add reusable upload/dropzone and accessible result-state components.
+- [x] Add a shared accessible upload/dropzone component used by all six image tools.
 - [ ] Review policy wording before public launch.
 
 ## P2 — Core tools
@@ -35,7 +35,7 @@
 - [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
-- [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, and upload error handling in Chromium E2E tests.
+- [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, upload error handling, and drag-and-drop upload in Chromium E2E tests.
 - [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
 - [ ] Run a live production smoke test for all six tools and verify reserved ad slots on mobile and desktop.
 

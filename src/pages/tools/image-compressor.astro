@@ -1,14 +1,13 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolPageHeader from '../../components/ToolPageHeader.astro';
+import FileDropzone from '../../components/FileDropzone.astro';
 ---
 <MainLayout title="Image Compressor" description="Compress JPG, PNG and WebP images locally in your browser. Your images are not uploaded.">
   <main class="page-main container">
     <ToolPageHeader title="Image Compressor" description="Reduce image file size while keeping visual quality high. Files stay on your device." />
     <section class="tool-panel" aria-label="Image compressor">
-      <label for="image-file"><strong>Choose an image</strong></label>
-      <p><small>JPG, PNG or WebP · Maximum 20 MB · Processed locally</small></p>
-      <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" />
+      <FileDropzone />
       <div style="margin-top:24px">
         <label for="quality">Output quality: <output id="quality-value">80%</output></label>
         <input id="quality" type="range" min="10" max="100" value="80" style="display:block;width:100%;margin-top:12px" />

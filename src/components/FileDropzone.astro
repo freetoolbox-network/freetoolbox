@@ -1,0 +1,41 @@
+---
+interface Props {
+  inputId?: string;
+  accept?: string;
+  title?: string;
+  hint?: string;
+}
+const { inputId = 'image-file', accept = 'image/jpeg,image/png,image/webp', title = 'Choose an image', hint = 'JPG, PNG or WebP · Maximum 20 MB · Processed locally' } = Astro.props;
+---
+<div class="file-dropzone" data-file-dropzone>
+  <label for={inputId}><strong>{title}</strong></label>
+  <p class="file-dropzone__hint">{hint}</p>
+  <input id={inputId} type="file" accept={accept} />
+  <p class="file-dropzone__drop-hint" aria-hidden="true">or drag and drop an image here</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-file-dropzone]').forEach((zone) => {
+    const input = zone.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) return;
+    zone.addEventListener('dragenter', (event) => { event.preventDefault(); zone.classList.add('is-dragging'); });
+    zone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+      zone.classList.add('is-dragging');
+    });
+    zone.addEventListener('dragleave', (event) => {
+      if (event.relatedTarget instanceof Node && zone.contains(event.relatedTarget)) return;
+      zone.classList.remove('is-dragging');
+    });
+    zone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      zone.classList.remove('is-dragging');
+      const files = event.dataTransfer?.files;
+      if (!files?.length) return;
+      const transfer = new DataTransfer();
+      Array.from(files).forEach((file) => transfer.items.add(file));
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+</script>

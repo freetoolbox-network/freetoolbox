@@ -47,6 +47,23 @@ async function uploadPng(page: Page): Promise<void> {
   });
 }
 
+test('drag and drop uploads an image through the shared dropzone', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  const dataUrl = `data:image/png;base64,${makePng().toString('base64')}`;
+  await page.locator('[data-file-dropzone]').evaluate((zone, source) => {
+    const input = zone.querySelector<HTMLInputElement>('#image-file');
+    if (!input) throw new Error('Dropzone input missing');
+    const binary = atob(source.split(',')[1]);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const file = new File([bytes], 'dropped.png', { type: 'image/png' });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+  }, dataUrl);
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#preview')).toBeVisible();
+});
+
 test('compressor uploads, processes, previews and exposes a download', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadPng(page);
