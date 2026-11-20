@@ -25,7 +25,7 @@
 ## P3 — Additional tools
 
 - [x] Image Cropper: crop coordinates and dimensions, local processing, preview, and download.
-- [ ] Image to Base64: encode locally and copy result.
+- [x] Image to Base64: encode locally, copy result, and download as a text file.
 - [ ] Color Picker: sample pixels from a locally loaded image.
 
 ## P4 — Quality and discovery
