@@ -20,13 +20,13 @@
 - [x] Image Compressor: local processing, quality control, preview, size comparison, and download.
 - [x] Image Resizer: dimensions, aspect-ratio lock, output format, preview, and download.
 - [x] Image Converter: JPEG, PNG, and WebP conversion with transparency handling.
-- [ ] Add automated tests for compressor, resizer, and converter workflows.
+- [ ] Add automated tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
 
 ## P3 — Additional tools
 
 - [x] Image Cropper: crop coordinates and dimensions, local processing, preview, and download.
 - [x] Image to Base64: encode locally, copy result, and download as a text file.
-- [ ] Color Picker: sample pixels from a locally loaded image.
+- [x] Color Picker: sample pixels and copy HEX values from a locally loaded image.
 
 ## P4 — Quality and discovery
 
