@@ -4,6 +4,7 @@ import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
 const pageTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url).toString();
 ---
 <!doctype html>
 <html lang="en">
@@ -12,6 +13,11 @@ const pageTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.n
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f8f6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
     <title>{pageTitle}</title>
   </head>
   <body>
