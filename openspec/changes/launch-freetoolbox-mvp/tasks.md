@@ -4,7 +4,7 @@
 
 - [x] Create repository and initialize Astro + TypeScript.
 - [x] Record product scope and architecture in OpenSpec.
-- [ ] Verify a clean production build and CI result.
+- [ ] Verify a clean production build and CI result on the latest main commit.
 
 ## P1 — Website shell
 
@@ -18,8 +18,9 @@
 
 - [x] Define shared file validation, image decoding, and Canvas export utilities.
 - [x] Image Compressor: local processing, quality control, preview, size comparison, and download.
-- [ ] Image Resizer: dimensions, aspect-ratio lock, output download.
-- [ ] Image Converter: supported raster formats and clear format limitations.
+- [x] Image Resizer: dimensions, aspect-ratio lock, output format, preview, and download.
+- [x] Image Converter: JPEG, PNG, and WebP conversion with transparency handling.
+- [ ] Add automated tests for compressor, resizer, and converter workflows.
 
 ## P3 — Additional tools
 
@@ -31,8 +32,9 @@
 
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
 - [ ] Add unit/e2e coverage for validation and core workflows.
-- [ ] Add metadata, canonical URLs, sitemap, and robots.txt.
+- [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [ ] Verify keyboard access, mobile layout, and error handling.
+- [ ] Test on current desktop and mobile browsers.
 
 ## P5 — Release
 
