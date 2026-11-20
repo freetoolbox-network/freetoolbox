@@ -91,6 +91,7 @@ test('Base64 tool produces a data URL and a downloadable text file', async ({ pa
   await expect(page.locator('#status')).toContainText('Encoding complete', { timeout: 15_000 });
   await expect(page.locator('#base64-output')).toHaveValue(/^data:image\/png;base64,/);
   await expect(page.locator('#download')).toHaveAttribute('href', /^blob:/);
+  await expect(page.locator('#size-warning')).toBeHidden();
 });
 
 test('color picker samples a pixel with keyboard access', async ({ page }) => {
