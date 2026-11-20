@@ -167,3 +167,29 @@ test('rejects an image whose MIME type does not match its file signature', async
   await expect(page.locator('#status')).toContainText('file contents do not match', { timeout: 15_000 });
   await expect(page.locator('#result')).toBeHidden();
 });
+
+
+test('all six tool pages provide a working return link and complete guide sections', async ({ page }) => {
+  const routes = [
+    '/tools/image-compressor/',
+    '/tools/image-resizer/',
+    '/tools/image-converter/',
+    '/tools/image-cropper/',
+    '/tools/image-to-base64/',
+    '/tools/color-picker/',
+  ];
+
+  for (const route of routes) {
+    await page.goto(route);
+    const backLink = page.getByRole('link', { name: 'All image tools' });
+    await expect(backLink).toBeVisible();
+    await expect(backLink).toHaveAttribute('href', '/#tools');
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.locator('.tool-faq details')).toHaveCount(3);
+    await expect(page.locator('.related-tools a').first()).toBeVisible();
+
+    await backLink.click();
+    await expect(page).toHaveURL(/#tools$/);
+    await expect(page.locator('#tools')).toBeVisible();
+  }
+});
