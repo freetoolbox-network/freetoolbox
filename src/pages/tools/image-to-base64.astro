@@ -17,6 +17,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
         <label for="base64-output"><strong>Base64 data URL</strong></label>
         <textarea id="base64-output" readonly rows="9" spellcheck="false" style="display:block;width:100%;margin-top:10px;padding:12px;border:1px solid #dce3dd;border-radius:10px;font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere"></textarea>
         <p id="details"></p>
+        <p id="size-warning" role="status" aria-live="polite" hidden></p>
         <button id="copy" type="button">Copy Base64</button>
         <a id="download" download="image-data-url.txt" style="margin-left:14px">Download as text file</a>
       </div>
@@ -32,6 +33,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
     const result = document.querySelector<HTMLElement>('#result');
     const output = document.querySelector<HTMLTextAreaElement>('#base64-output');
     const details = document.querySelector<HTMLElement>('#details');
+    const sizeWarning = document.querySelector<HTMLElement>('#size-warning');
     const copy = document.querySelector<HTMLButtonElement>('#copy');
     const download = document.querySelector<HTMLAnchorElement>('#download');
     let revision = 0;
@@ -53,7 +55,12 @@ import MainLayout from '../../layouts/MainLayout.astro';
         const dataUrl = await imageToDataUrl(file);
         if (currentRevision !== revision) return;
         if (output) output.value = dataUrl;
-        if (details) details.textContent = `Original file: ${formatBytes(file.size)} · Base64 data URL: ${formatBytes(new Blob([dataUrl]).size)}`;
+        const encodedBytes = new Blob([dataUrl]).size;
+        if (details) details.textContent = `Original file: ${formatBytes(file.size)} · Base64 data URL: ${formatBytes(encodedBytes)}`;
+        if (sizeWarning) {
+          sizeWarning.hidden = encodedBytes < 1024 * 1024;
+          sizeWarning.textContent = 'Large Base64 data URLs can use substantial memory and may slow down pages or exceed limits in HTML, CSS, or other tools. Use a smaller image when possible.';
+        }
         const textBlob = new Blob([dataUrl], { type: 'text/plain;charset=utf-8' });
         outputUrl = URL.createObjectURL(textBlob);
         if (download) download.href = outputUrl;
