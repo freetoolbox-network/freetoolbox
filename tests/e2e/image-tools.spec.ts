@@ -435,6 +435,7 @@ test('rejects resize output above 40 megapixels before decoding the source', asy
   await page.goto('/tools/image-resizer/');
   await uploadPng(page);
   await expect(page.locator('#dimensions')).toBeVisible();
+  await page.locator('#lock-ratio').uncheck();
   await page.locator('#width').fill('40000');
   await page.locator('#height').fill('1001');
   await page.getByRole('button', { name: 'Resize image' }).click();
