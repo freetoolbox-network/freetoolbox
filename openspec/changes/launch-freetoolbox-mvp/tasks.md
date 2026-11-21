@@ -34,8 +34,9 @@
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
 - [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
 - [x] Verify oversized PNG headers are rejected before browser bitmap decoding in Chromium E2E.
+- [x] Cover JPEG SOF and WebP VP8X, VP8, and VP8L dimension-header parsing with unit tests.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
-- [ ] Verify actual output pixels, alpha handling, exact resized/cropped dimensions, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E (tests added; awaiting CI result).
+- [x] Verify actual output pixels, alpha handling, exact resized/cropped dimensions, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E.
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, upload error handling, and drag-and-drop upload in Chromium E2E tests.
 - [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
