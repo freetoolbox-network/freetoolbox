@@ -429,3 +429,56 @@ test('all six tool pages provide a working return link and complete guide sectio
     await expect(page.locator('#tools')).toBeVisible();
   }
 });
+
+
+test('rejects resize output above 40 megapixels before decoding the source', async ({ page }) => {
+  await page.goto('/tools/image-resizer/');
+  await uploadPng(page);
+  await expect(page.locator('#dimensions')).toBeVisible();
+  await page.locator('#width').fill('40000');
+  await page.locator('#height').fill('1001');
+  await page.getByRole('button', { name: 'Resize image' }).click();
+  await expect(page.locator('#status')).toContainText('requested output is too large');
+  await expect(page.locator('#result')).toBeHidden();
+});
+
+test('a slower earlier image cannot overwrite a newer compressor result', async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeCreateImageBitmap = window.createImageBitmap.bind(window);
+    (window as Window & { __slowDecodeStarted?: boolean }).__slowDecodeStarted = false;
+    window.createImageBitmap = ((source: ImageBitmapSource, ...args: any[]) => {
+      if (source instanceof File && source.name === 'slow-first.png') {
+        (window as Window & { __slowDecodeStarted?: boolean }).__slowDecodeStarted = true;
+        return new Promise((resolve, reject) => {
+          window.setTimeout(() => nativeCreateImageBitmap(source, ...args).then(resolve, reject), 500);
+        });
+      }
+      return nativeCreateImageBitmap(source, ...args);
+    }) as typeof window.createImageBitmap;
+  });
+  await page.goto('/tools/image-compressor/');
+  await page.locator('#image-file').setInputFiles({
+    name: 'slow-first.png', mimeType: 'image/png', buffer: makePng(),
+  });
+  await page.waitForFunction(() =>
+    (window as Window & { __slowDecodeStarted?: boolean }).__slowDecodeStarted === true,
+  );
+  await page.locator('#image-file').setInputFiles({
+    name: 'fast-second.png', mimeType: 'image/png', buffer: makePng(),
+  });
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second-compressed.jpg');
+  await page.waitForTimeout(650);
+  await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second-compressed.jpg');
+  await expect(page.locator('#result')).toBeVisible();
+});
+
+test('a PNG with a valid signature but damaged image data fails without a stale result', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  const damagedPng = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
+  await page.locator('#image-file').setInputFiles({
+    name: 'damaged.png', mimeType: 'image/png', buffer: damagedPng,
+  });
+  await expect(page.locator('#status')).not.toContainText('Compression complete');
+  await expect(page.locator('#result')).toBeHidden();
+});
