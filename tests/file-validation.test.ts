@@ -48,3 +48,17 @@ describe('validateImageFileSignature', () => {
     await expect(validateImageFileSignature(spoofed)).resolves.toContain('do not match');
   });
 });
+
+import { readImageDimensions } from '../src/lib/image-loader';
+
+describe('readImageDimensions', () => {
+  it('reads PNG dimensions from the IHDR before decoding', async () => {
+    const header = new Uint8Array(24);
+    header.set([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a],0);
+    header.set([0x49,0x48,0x44,0x52],12);
+    new DataView(header.buffer).setUint32(16, 10000);
+    new DataView(header.buffer).setUint32(20, 5000);
+    const file = new File([header], 'large.png', { type: 'image/png' });
+    await expect(readImageDimensions(file)).resolves.toEqual({ width: 10000, height: 5000 });
+  });
+});
