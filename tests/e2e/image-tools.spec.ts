@@ -446,7 +446,7 @@ test('a slower earlier image cannot overwrite a newer compressor result', async 
   await page.addInitScript(() => {
     const nativeCreateImageBitmap = window.createImageBitmap.bind(window);
     (window as Window & { __slowDecodeStarted?: boolean }).__slowDecodeStarted = false;
-    window.createImageBitmap = ((source: ImageBitmapSource, ...args: any[]) => {
+    window.createImageBitmap = ((source: ImageBitmapSource, ...args: [options?: ImageBitmapOptions]) => {
       if (source instanceof File && source.name === 'slow-first.png') {
         (window as Window & { __slowDecodeStarted?: boolean }).__slowDecodeStarted = true;
         return new Promise((resolve, reject) => {
@@ -479,6 +479,7 @@ test('a PNG with a valid signature but damaged image data fails without a stale 
   await page.locator('#image-file').setInputFiles({
     name: 'damaged.png', mimeType: 'image/png', buffer: damagedPng,
   });
+  await expect(page.locator('#status')).not.toHaveText('Select an image to get started.', { timeout: 15_000 });
   await expect(page.locator('#status')).not.toContainText('Compression complete');
   await expect(page.locator('#result')).toBeHidden();
 });
