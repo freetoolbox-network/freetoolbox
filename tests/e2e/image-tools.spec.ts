@@ -484,3 +484,34 @@ test('a PNG with a valid signature but damaged image data fails without a stale 
   await expect(page.locator('#status')).not.toContainText('Compression complete');
   await expect(page.locator('#result')).toBeHidden();
 });
+
+
+test('rejects oversized PNG dimensions from the header before calling createImageBitmap', async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeCreateImageBitmap = window.createImageBitmap.bind(window);
+    (window as Window & { __bitmapDecodeCalls?: number }).__bitmapDecodeCalls = 0;
+    window.createImageBitmap = ((...args: Parameters<typeof window.createImageBitmap>) => {
+      const state = window as Window & { __bitmapDecodeCalls?: number };
+      state.__bitmapDecodeCalls = (state.__bitmapDecodeCalls ?? 0) + 1;
+      return nativeCreateImageBitmap(...args);
+    }) as typeof window.createImageBitmap;
+  });
+  await page.goto('/tools/image-compressor/');
+
+  const oversizedHeader = Buffer.alloc(24);
+  oversizedHeader.set([137, 80, 78, 71, 13, 10, 26, 10], 0);
+  oversizedHeader.set(Buffer.from('IHDR'), 12);
+  oversizedHeader.writeUInt32BE(10000, 16);
+  oversizedHeader.writeUInt32BE(5000, 20);
+  await page.locator('#image-file').setInputFiles({
+    name: 'oversized-header.png',
+    mimeType: 'image/png',
+    buffer: oversizedHeader,
+  });
+
+  await expect(page.locator('#status')).toContainText('too large to process safely');
+  await expect(page.locator('#result')).toBeHidden();
+  await expect.poll(() => page.evaluate(() =>
+    (window as Window & { __bitmapDecodeCalls?: number }).__bitmapDecodeCalls ?? 0,
+  )).toBe(0);
+});

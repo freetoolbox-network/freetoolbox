@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readImageDimensions } from '../src/lib/image-loader';
 import { MAX_IMAGE_BYTES, SUPPORTED_IMAGE_TYPES, validateImageFile, validateImageFileSignature } from '../src/lib/file-validation';
 
 describe('validateImageFile', () => {
@@ -48,8 +49,6 @@ describe('validateImageFileSignature', () => {
     await expect(validateImageFileSignature(spoofed)).resolves.toContain('do not match');
   });
 });
-
-import { readImageDimensions } from '../src/lib/image-loader';
 
 describe('readImageDimensions', () => {
   it('reads PNG dimensions from the IHDR before decoding', async () => {

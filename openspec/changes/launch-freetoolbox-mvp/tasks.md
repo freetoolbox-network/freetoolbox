@@ -33,6 +33,7 @@
 
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
 - [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
+- [x] Verify oversized PNG headers are rejected before browser bitmap decoding in Chromium E2E.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
 - [ ] Verify actual output pixels, alpha handling, exact resized/cropped dimensions, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E (tests added; awaiting CI result).
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
