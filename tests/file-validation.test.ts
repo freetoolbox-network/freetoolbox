@@ -60,4 +60,53 @@ describe('readImageDimensions', () => {
     const file = new File([header], 'large.png', { type: 'image/png' });
     await expect(readImageDimensions(file)).resolves.toEqual({ width: 10000, height: 5000 });
   });
+
+  it('reads JPEG dimensions from a Start Of Frame segment', async () => {
+    const header = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08,
+      0x13, 0x88, 0x27, 0x10, 0x03, 0x01, 0x11, 0x00,
+    ]);
+    const file = new File([header], 'large.jpg', { type: 'image/jpeg' });
+    await expect(readImageDimensions(file)).resolves.toEqual({ width: 10000, height: 5000 });
+  });
+
+  it('reads WebP VP8X extended dimensions', async () => {
+    const header = new Uint8Array(30);
+    header.set(new TextEncoder().encode('RIFF'), 0);
+    header.set(new TextEncoder().encode('WEBP'), 8);
+    header.set(new TextEncoder().encode('VP8X'), 12);
+    header[24] = 0x0f; header[25] = 0x27; header[26] = 0x00;
+    header[27] = 0x87; header[28] = 0x13; header[29] = 0x00;
+    const file = new File([header], 'large-vp8x.webp', { type: 'image/webp' });
+    await expect(readImageDimensions(file)).resolves.toEqual({ width: 10000, height: 5000 });
+  });
+
+  it('reads WebP VP8 lossy dimensions', async () => {
+    const header = new Uint8Array(30);
+    header.set(new TextEncoder().encode('RIFF'), 0);
+    header.set(new TextEncoder().encode('WEBP'), 8);
+    header.set(new TextEncoder().encode('VP8 '), 12);
+    header[23] = 0x9d; header[24] = 0x01; header[25] = 0x2a;
+    new DataView(header.buffer).setUint16(26, 10000, true);
+    new DataView(header.buffer).setUint16(28, 5000, true);
+    const file = new File([header], 'large-vp8.webp', { type: 'image/webp' });
+    await expect(readImageDimensions(file)).resolves.toEqual({ width: 10000, height: 5000 });
+  });
+
+  it('reads WebP VP8L lossless dimensions', async () => {
+    const header = new Uint8Array(30);
+    header.set(new TextEncoder().encode('RIFF'), 0);
+    header.set(new TextEncoder().encode('WEBP'), 8);
+    header.set(new TextEncoder().encode('VP8L'), 12);
+    header[20] = 0x2f;
+    const widthMinusOne = 9999;
+    const heightMinusOne = 4999;
+    header[21] = widthMinusOne & 0xff;
+    header[22] = ((widthMinusOne >> 8) & 0x3f) | ((heightMinusOne & 0x03) << 6);
+    header[23] = (heightMinusOne >> 2) & 0xff;
+    header[24] = (heightMinusOne >> 10) & 0x0f;
+    const file = new File([header], 'large-vp8l.webp', { type: 'image/webp' });
+    await expect(readImageDimensions(file)).resolves.toEqual({ width: 10000, height: 5000 });
+  });
+
 });
