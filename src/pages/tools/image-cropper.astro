@@ -99,7 +99,7 @@ import ToolContent from '../../components/ToolContent.astro';
         if (sourceInfo) sourceInfo.textContent = `Image size: ${sourceWidth} × ${sourceHeight} px. Set the crop rectangle below.`;
         controls?.removeAttribute('hidden');
       } catch (error) {
-        if (sourceInfo) sourceInfo.textContent = error instanceof Error ? error.message : 'Could not read this image.';
+        if (currentRevision === revision && sourceInfo) sourceInfo.textContent = error instanceof Error ? error.message : 'Could not read this image.';
       }
     });
 
@@ -116,6 +116,8 @@ import ToolContent from '../../components/ToolContent.astro';
         return;
       }
       button.disabled = true;
+      result?.setAttribute('hidden', '');
+      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
       if (status) status.textContent = 'Cropping locally…';
       try {
         const output = await cropImage(file, { x, y, width, height, outputType: format.value as 'image/png' | 'image/jpeg' | 'image/webp' });
@@ -128,7 +130,7 @@ import ToolContent from '../../components/ToolContent.astro';
         result?.removeAttribute('hidden');
         if (status) status.textContent = 'Crop complete. Download your image below.';
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Could not crop this image.';
+        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not crop this image.';
       } finally {
         if (currentRevision === revision) button.disabled = false;
       }
