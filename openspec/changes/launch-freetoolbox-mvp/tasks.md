@@ -42,7 +42,8 @@
 - [x] Verify all six tool panels and homepage ad placements at additional mobile, tablet, and desktop viewport widths in Chromium E2E.
 - [x] Verify stale image-processing failures cannot overwrite newer results, and Canvas export failures produce a visible error without exposing a stale download.
 - [x] Add dedicated Playwright WebKit compatibility coverage for image decode, Canvas export, image download, Base64 byte fidelity, and color sampling.
-- [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
+- [x] Add dedicated mobile Chromium (Pixel 7 emulation) and mobile WebKit (iPhone 13 emulation) tests for image selection, local processing, preview, narrow-screen overflow, and clipboard-denied fallback.
+- [ ] Verify file selection, image processing, clipboard behavior, and Blob downloads on physical iPhone Safari and Android Chrome devices; device emulation is not a substitute for real-device validation.
 - [ ] Run a live production smoke test for all six tools and verify reserved ad slots on mobile and desktop.
 
 ## P5 — Release
