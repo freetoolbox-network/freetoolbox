@@ -46,7 +46,7 @@ async function uploadPng(page: Page): Promise<void> {
   });
 }
 
-test('mobile browser can select, process and preview an image without horizontal overflow', async ({ page }) => {
+test('mobile browser accepts, processes and previews an image without horizontal overflow', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadPng(page);
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
@@ -85,4 +85,24 @@ test('mobile Base64 copy fallback selects text when clipboard access is denied',
     length: (element as HTMLTextAreaElement).value.length,
   }));
   expect(selection).toEqual({ start: 0, end: value.length, length: value.length });
+});
+
+test('mobile browser downloads generated Blob URLs with the expected filenames', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await uploadPng(page);
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  const [compressedDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#download').click(),
+  ]);
+  expect(compressedDownload.suggestedFilename()).toBe('mobile-sample-compressed.jpg');
+
+  await page.goto('/tools/image-to-base64/');
+  await uploadPng(page);
+  await expect(page.locator('#status')).toContainText('Encoding complete', { timeout: 15_000 });
+  const [textDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#download').click(),
+  ]);
+  expect(textDownload.suggestedFilename()).toBe('image-data-url.txt');
 });
