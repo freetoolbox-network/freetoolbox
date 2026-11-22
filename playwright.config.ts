@@ -19,6 +19,16 @@ export default defineConfig({
       testMatch: '**/browser-compat.spec.ts',
       use: { ...devices['Desktop Safari'] },
     },
+    {
+      name: 'mobile-chromium',
+      testMatch: '**/mobile-compat.spec.ts',
+      use: { ...devices['Pixel 7'] },
+    },
+    {
+      name: 'mobile-webkit',
+      testMatch: '**/mobile-compat.spec.ts',
+      use: { ...devices['iPhone 13'] },
+    },
   ],
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1',
