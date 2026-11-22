@@ -67,7 +67,7 @@ test('mobile Base64 copy fallback selects text when clipboard access is denied',
       configurable: true,
       value: { writeText: async () => { throw new Error('Clipboard permission denied'); } },
     });
-    document.execCommand = () => false;
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false });
   });
 
   await page.goto('/tools/image-to-base64/');
