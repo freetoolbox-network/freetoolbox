@@ -60,6 +60,8 @@ import ToolContent from '../../components/ToolContent.astro';
       if (!file || !format) return;
       const currentRevision = revision;
       button.disabled = true;
+      result?.setAttribute('hidden', '');
+      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
       if (status) status.textContent = 'Converting locally…';
       try {
         const output = await convertImage(file, format.value as 'image/png' | 'image/jpeg' | 'image/webp');
@@ -72,7 +74,7 @@ import ToolContent from '../../components/ToolContent.astro';
         result?.removeAttribute('hidden');
         if (status) status.textContent = 'Conversion complete. Download your image below.';
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Could not convert this image.';
+        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not convert this image.';
       } finally {
         if (currentRevision === revision) button.disabled = false;
       }
