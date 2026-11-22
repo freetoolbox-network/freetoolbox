@@ -103,6 +103,8 @@ import ToolContent from '../../components/ToolContent.astro';
       }
       button.disabled = true;
       const currentRevision = revision;
+      result?.setAttribute('hidden', '');
+      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
       if (status) status.textContent = 'Resizing locally…';
       try {
         const output = await resizeImage(file, width, height, format.value as 'image/png' | 'image/jpeg' | 'image/webp');
@@ -115,7 +117,7 @@ import ToolContent from '../../components/ToolContent.astro';
         result?.removeAttribute('hidden');
         if (status) status.textContent = 'Resize complete. Download your image below.';
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Could not resize this image.';
+        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not resize this image.';
       } finally {
         if (currentRevision === revision) button.disabled = false;
       }
