@@ -11,7 +11,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/browser-compat.spec.ts',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'webkit',
+      testMatch: '**/browser-compat.spec.ts',
+      use: { ...devices['Desktop Safari'] },
     },
   ],
   webServer: {
