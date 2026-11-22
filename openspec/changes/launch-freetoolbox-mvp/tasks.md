@@ -40,6 +40,7 @@
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
 - [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, upload error handling, and drag-and-drop upload in Chromium E2E tests.
 - [x] Verify all six tool panels and homepage ad placements at additional mobile, tablet, and desktop viewport widths in Chromium E2E.
+- [x] Verify stale image-processing failures cannot overwrite newer results, and Canvas export failures produce a visible error without exposing a stale download.
 - [ ] Test on current desktop and mobile browsers beyond the CI Chromium viewport.
 - [ ] Run a live production smoke test for all six tools and verify reserved ad slots on mobile and desktop.
 
