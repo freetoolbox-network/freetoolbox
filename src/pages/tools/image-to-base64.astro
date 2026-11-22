@@ -76,13 +76,28 @@ import ToolContent from '../../components/ToolContent.astro';
     copy?.addEventListener('click', async () => {
       if (!output?.value) return;
       try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
         await navigator.clipboard.writeText(output.value);
         if (status) status.textContent = 'Base64 data URL copied to clipboard.';
+        return;
       } catch {
+        // Safari and embedded browsers may deny Clipboard API access even after a user click.
+      }
+
+      let copied = false;
+      try {
         output.focus();
         output.select();
-        const copied = document.execCommand('copy');
-        if (status) status.textContent = copied ? 'Base64 data URL copied to clipboard.' : 'Select the text above and copy it manually.';
+        // Explicit range selection is more reliable for readonly textareas on iOS Safari.
+        output.setSelectionRange(0, output.value.length);
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+      if (status) {
+        status.textContent = copied
+          ? 'Base64 data URL copied to clipboard.'
+          : 'Copy was blocked by this browser. The text is selected above; use Copy from the selection menu or press and hold to copy.';
       }
     });
 
