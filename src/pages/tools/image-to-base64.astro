@@ -90,7 +90,8 @@ import ToolContent from '../../components/ToolContent.astro';
         output.select();
         // Explicit range selection is more reliable for readonly textareas on iOS Safari.
         output.setSelectionRange(0, output.value.length);
-        copied = document.execCommand('copy');
+        const legacyClipboard = document as unknown as { execCommand?: (command: string) => boolean };
+        copied = legacyClipboard.execCommand?.('copy') ?? false;
       } catch {
         copied = false;
       }
