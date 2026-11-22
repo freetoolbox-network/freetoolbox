@@ -13,7 +13,9 @@
 - [x] Add About, Privacy Policy, Terms, and Contact pages.
 - [x] Add shared responsive ad-slot placeholders without loading advertising scripts.
 - [x] Add a shared accessible upload/dropzone component used by all six image tools.
-- [ ] Review policy wording before public launch.
+- [x] Align the public privacy and contact pages with the current no-analytics, no-advertising, browser-local processing configuration.
+- [ ] Complete jurisdiction-specific legal review of the Privacy Policy and Terms before commercial launch.
+- [ ] Publish a working public support/privacy contact channel before commercial launch.
 
 ## P2 — Core tools
 
@@ -42,7 +44,8 @@
 - [x] Verify all six tool panels and homepage ad placements at additional mobile, tablet, and desktop viewport widths in Chromium E2E.
 - [x] Verify stale image-processing failures cannot overwrite newer results, and Canvas export failures produce a visible error without exposing a stale download.
 - [x] Add dedicated Playwright WebKit compatibility coverage for image decode, Canvas export, image download, Base64 byte fidelity, and color sampling.
-- [x] Add dedicated mobile Chromium (Pixel 7 emulation) and mobile WebKit (iPhone 13 emulation) tests for image selection, local processing, preview, narrow-screen overflow, and clipboard-denied fallback.
+- [x] Add dedicated mobile Chromium (Pixel 7 emulation) and mobile WebKit (iPhone 13 emulation) tests for file injection, local processing, preview, narrow-screen overflow, and clipboard-denied fallback.
+- [x] Verify generated Blob download events and filenames in mobile Chromium and mobile WebKit emulation.
 - [ ] Verify file selection, image processing, clipboard behavior, and Blob downloads on physical iPhone Safari and Android Chrome devices; device emulation is not a substitute for real-device validation.
 - [ ] Run a live production smoke test for all six tools and verify reserved ad slots on mobile and desktop.
 
@@ -51,7 +54,7 @@
 - [x] Configure Cloudflare Pages Direct Upload deployment through GitHub Actions.
 - [x] Complete first production deployment and verify the assigned Pages hostname.
 - [x] Align canonical URLs, robots.txt, and sitemap with the assigned production hostname.
-- [ ] Review policy wording before public launch.
+- [ ] Complete jurisdiction-specific legal review of the Privacy Policy and Terms before commercial launch.
 - [ ] Configure analytics only after selecting the property/provider.
 - [ ] Apply for and configure Monetag only after the site is complete and reviewed.
 - [x] Keep ads disabled until explicit production configuration.
