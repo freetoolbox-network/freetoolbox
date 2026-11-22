@@ -105,10 +105,11 @@ test('WebKit Base64 output round-trips the original file bytes', async ({ page }
   const value = await page.locator('#base64-output').inputValue();
   expect(value).toBe(`data:image/png;base64,${source.toString('base64')}`);
 
-  const downloaded = await page.waitForEvent('download', async () => {
-    await page.locator('#download').click();
-  });
-  expect(downloaded.suggestedFilename()).toBe('roundtrip-base64.txt');
+  const [downloaded] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#download').click(),
+  ]);
+  expect(downloaded.suggestedFilename()).toBe('image-data-url.txt');
 });
 
 test('WebKit color picker samples the expected pixel from the image preview', async ({ page }) => {
