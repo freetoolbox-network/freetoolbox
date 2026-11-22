@@ -515,3 +515,51 @@ test('rejects oversized PNG dimensions from the header before calling createImag
     (window as Window & { __bitmapDecodeCalls?: number }).__bitmapDecodeCalls ?? 0,
   )).toBe(0);
 });
+
+
+test('a failed earlier conversion cannot overwrite a newer successful result', async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeCreateImageBitmap = window.createImageBitmap.bind(window);
+    (window as Window & { __slowFailureStarted?: boolean }).__slowFailureStarted = false;
+    window.createImageBitmap = ((source: ImageBitmapSource, ...args: [options?: ImageBitmapOptions]) => {
+      if (source instanceof File && source.name === 'slow-fail.png') {
+        (window as Window & { __slowFailureStarted?: boolean }).__slowFailureStarted = true;
+        return new Promise((_, reject) => {
+          window.setTimeout(() => reject(new Error('simulated earlier decode failure')), 500);
+        });
+      }
+      return nativeCreateImageBitmap(source, ...args);
+    }) as typeof window.createImageBitmap;
+  });
+
+  await page.goto('/tools/image-converter/');
+  await page.locator('#image-file').setInputFiles({
+    name: 'slow-fail.png', mimeType: 'image/png', buffer: makePng(),
+  });
+  await page.getByRole('button', { name: 'Convert image' }).click();
+  await page.waitForFunction(() =>
+    (window as Window & { __slowFailureStarted?: boolean }).__slowFailureStarted === true,
+  );
+
+  await page.locator('#image-file').setInputFiles({
+    name: 'new-success.png', mimeType: 'image/png', buffer: makePng(),
+  });
+  await page.getByRole('button', { name: 'Convert image' }).click();
+  await expect(page.locator('#status')).toContainText('Conversion complete', { timeout: 15_000 });
+  await page.waitForTimeout(650);
+  await expect(page.locator('#status')).toContainText('Conversion complete');
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('#download')).toHaveAttribute('href', /^blob:/);
+});
+
+test('shows a clear export error and hides the result when canvas encoding fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.toBlob = function (callback) {
+      callback(null);
+    };
+  });
+  await page.goto('/tools/image-compressor/');
+  await uploadPng(page);
+  await expect(page.locator('#status')).toContainText('browser could not export this image');
+  await expect(page.locator('#result')).toBeHidden();
+});
