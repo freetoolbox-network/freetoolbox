@@ -5,14 +5,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function pngHeader(width: number, height: number): Uint8Array {
-  const header = new Uint8Array(24);
+function pngHeader(width: number, height: number): ArrayBuffer {
+  const buffer = new ArrayBuffer(24);
+  const header = new Uint8Array(buffer);
   header.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
   header.set([0x49, 0x48, 0x44, 0x52], 12);
-  const view = new DataView(header.buffer);
+  const view = new DataView(buffer);
   view.setUint32(16, width);
   view.setUint32(20, height);
-  return header;
+  return buffer;
 }
 
 describe('loadImage safety boundaries', () => {
