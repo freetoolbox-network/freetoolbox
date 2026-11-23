@@ -40,7 +40,7 @@ describe('loadImage safety boundaries', () => {
     const bitmap = { width: 100, height: 100, close } as unknown as ImageBitmap;
     const decode = vi.fn().mockResolvedValue(bitmap);
     vi.stubGlobal('createImageBitmap', decode);
-    const file = new File([pngHeader(100, 100)], 'image.png', { type: 'image/png' });
+    const file = new File([pngHeader(50, 50)], 'image.png', { type: 'image/png' });
 
     await expect(loadImage(file, 9_999)).rejects.toThrow('too large');
     expect(decode).toHaveBeenCalledOnce();
