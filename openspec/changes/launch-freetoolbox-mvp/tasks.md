@@ -23,7 +23,7 @@
 - [x] Image Compressor: local processing, quality control, preview, size comparison, and download.
 - [x] Image Resizer: dimensions, aspect-ratio lock, output format, preview, and download.
 - [x] Image Converter: JPEG, PNG, and WebP conversion with transparency handling.
-- [ ] Add automated unit tests for compressor, resizer, converter, cropper, Base64, and color picker workflows (core browser workflows are currently covered by E2E; tool-specific pure-function coverage remains a follow-up).
+- [x] Add unit tests for compressor, resizer, converter, cropper, Base64 validation, and Color Picker pixel sampling boundaries.
 
 ## P3 — Additional tools
 
