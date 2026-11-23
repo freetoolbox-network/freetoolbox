@@ -19,6 +19,10 @@ test('all six tool layouts stay within mobile, tablet and desktop viewport width
       await page.goto(route);
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page.locator('#image-file')).toBeVisible();
+      const upload = page.locator('#image-file');
+      await expect(upload).toHaveAccessibleName('Choose an image');
+      await expect(upload).toHaveAttribute('aria-describedby', 'image-file-hint');
+      await expect(page.locator('#image-file-hint')).toContainText('Maximum 20 MB');
 
       const layout = await page.evaluate(() => {
         const panel = document.querySelector<HTMLElement>('.tool-panel');
