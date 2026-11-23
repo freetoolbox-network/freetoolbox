@@ -5,15 +5,17 @@
 This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
 
 - Production URL: https://freetoolbox-1lw.pages.dev
-- Current release commit at checklist creation: `844f4532b3fc249acc3b563c356cbdf4014b42ff`
-- Last automated deployment: GitHub Actions run [45121190435](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45121190435)
+- Baseline release verified before this checklist update: `e199caf07ce426c1a44563f489e63d699f764b94`
+- Corresponding successful GitHub Actions run: [45122938127](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45122938127) (validation and Cloudflare Pages deployment both succeeded)
 - Execution status: **Not yet run as a live production smoke test**
+- For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
 
 ## Before testing
 
-- [ ] Confirm the live site's deployed commit matches the intended release.
-- [ ] Open the site over HTTPS on a clean browser session.
+- [ ] Open the GitHub Actions deployment run for the intended release and confirm its conclusion is successful.
+- [ ] Confirm the run's `head_sha` is the commit intended for production.
+- [ ] Open the production site over HTTPS on a clean browser session.
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
 - [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
