@@ -10,7 +10,17 @@ import ToolContent from '../../components/ToolContent.astro';
     <section class="tool-panel" aria-label="Image compressor">
       <FileDropzone />
       <div style="margin-top:24px">
-        <label for="quality">Output quality: <output id="quality-value">80%</output></label>
+        <label for="format">Output format</label>
+        <select id="format" style="display:block;width:100%;margin-top:8px">
+          <option value="best">Best size (WebP or JPEG)</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG (lossless)</option>
+        </select>
+        <p id="format-note" class="muted">Best size compares WebP and JPEG, then keeps the original if neither is smaller.</p>
+      </div>
+      <div id="quality-control" style="margin-top:24px">
+        <label for="quality">Quality: <output id="quality-value">80%</output></label>
         <input id="quality" type="range" min="10" max="100" value="80" style="display:block;width:100%;margin-top:12px" />
       </div>
       <p id="status" role="status" aria-live="polite">Select an image to get started.</p>
@@ -22,16 +32,19 @@ import ToolContent from '../../components/ToolContent.astro';
       </div>
     </section>
 
-    <ToolContent {...{"intro":"Image compression reduces file size so images load faster and are easier to share. This tool tries a JPEG export locally; if it would be larger than your source, it keeps the original file instead.","steps":["Choose a JPG, PNG, or WebP image within the file limits.","Adjust the quality slider. Lower quality usually creates a smaller file, while higher quality preserves more detail.","Review the file sizes. If a JPEG export would be larger, the tool keeps your original file instead."],"useCases":["Reducing image weight before adding photos to a website.","Preparing smaller image attachments for email or messaging.","Creating lighter JPEG copies for faster page loading."],"faqs":[{"question":"Will compression change my original image?","answer":"No. The tool creates a separate downloadable result and leaves your source file untouched. If a JPEG export would be larger, it downloads the original file instead."},{"question":"Why can the compressed file be larger?","answer":"JPEG may be larger than an already optimized image. This tool automatically keeps the original whenever the JPEG export would increase file size."},{"question":"Does this tool upload my photo?","answer":"No. Image decoding and compression run locally in your browser; the file is not sent to our server."}],"related":[{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Change pixel dimensions"},{"href":"/tools/image-converter/","label":"Image Converter","description":"Export to JPG, PNG or WebP"}]}} />
+    <ToolContent {...{"intro":"Choose Best size to compare WebP and JPEG automatically, or export directly to WebP, JPEG, or lossless PNG. All processing happens locally in your browser.","steps":["Choose a JPG, PNG, or WebP image within the file limits.","Choose Best size, WebP, JPEG, or lossless PNG. Adjust quality for WebP and JPEG; PNG preserves full image data.","Review the output format and file size, then download your image. Best size keeps the original if no smaller export is available."],"useCases":["Reducing image weight before adding photos to a website.","Preparing smaller image attachments for email or messaging.","Creating lighter WebP or JPEG copies for faster page loading."],"faqs":[{"question":"Will compression change my original image?","answer":"No. The tool creates a separate downloadable result and leaves your source file untouched. Best size compares WebP and JPEG and keeps the original if neither is smaller. You can also explicitly export WebP, JPEG, or PNG."},{"question":"Why can the compressed file be larger?","answer":"Already optimized images may not get smaller. Best size avoids increasing file size by keeping the original when neither WebP nor JPEG is smaller."},{"question":"Does this tool upload my photo?","answer":"No. Image decoding and compression run locally in your browser; the file is not sent to our server."}],"related":[{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Change pixel dimensions"},{"href":"/tools/image-converter/","label":"Image Converter","description":"Export to JPG, PNG or WebP"}]}} />
   </main>
   <style>[hidden] { display:none !important; }</style>
   <script>
-    import { compressImage } from '../../features/image/compressor';
+    import { compressImage, type CompressionFormat } from '../../features/image/compressor';
     import { formatBytes, replaceObjectUrl } from '../../lib/image-export';
     import { validateImageFile } from '../../lib/file-validation';
 
     const fileInput = document.querySelector<HTMLInputElement>('#image-file');
     const qualityInput = document.querySelector<HTMLInputElement>('#quality');
+    const formatInput = document.querySelector<HTMLSelectElement>('#format');
+    const qualityControl = document.querySelector<HTMLElement>('#quality-control');
+    const formatNote = document.querySelector<HTMLElement>('#format-note');
     const qualityValue = document.querySelector<HTMLOutputElement>('#quality-value');
     const status = document.querySelector<HTMLElement>('#status');
     const result = document.querySelector<HTMLElement>('#result');
@@ -49,35 +62,41 @@ import ToolContent from '../../components/ToolContent.astro';
 
     async function runCompression() {
       const file = activeFile;
-      if (!file || !qualityInput) return;
+      if (!file || !qualityInput || !formatInput) return;
       const currentRevision = ++revision;
       result?.setAttribute('hidden', '');
       if (previousUrl) { URL.revokeObjectURL(previousUrl); previousUrl = null; }
       if (status) status.textContent = 'Compressing locally…';
       try {
-        const compressed = await compressImage(file, Number(qualityInput.value));
+        const compressed = await compressImage(file, Number(qualityInput.value), formatInput.value as CompressionFormat);
         if (currentRevision !== revision) return;
         previousUrl = replaceObjectUrl(previousUrl, compressed.blob);
         if (download) {
           download.href = previousUrl;
-          download.download = compressed.compressed ? `${file.name.replace(/\.[^.]+$/, '')}-compressed.jpg` : file.name;
-          download.textContent = compressed.compressed ? 'Download compressed image' : 'Download original image';
+          const baseName = file.name.replace(/\.[^.]+$/, '');
+          const extension = compressed.outputType === 'image/jpeg' ? 'jpg' : compressed.outputType.split('/')[1];
+          download.download = compressed.keptOriginal ? file.name : baseName + (compressed.compressed ? '-compressed.' : '-converted.') + extension;
+          download.textContent = compressed.keptOriginal ? 'Download original image' : 'Download ' + extension.toUpperCase() + ' image';
         }
         if (preview) preview.src = previousUrl;
         const percentage = file.size > 0 ? Math.round(((file.size - compressed.blob.size) / file.size) * 100) : 0;
         if (comparison) {
-          comparison.textContent = compressed.compressed
-            ? `Original: ${formatBytes(file.size)} · Compressed: ${formatBytes(compressed.blob.size)} · ${percentage}% smaller`
-            : `Original: ${formatBytes(file.size)} · Output: ${formatBytes(file.size)} · No size reduction`;
+          comparison.textContent = compressed.keptOriginal
+            ? `Original: ${formatBytes(file.size)} · Output: ${formatBytes(file.size)} · No smaller export found`
+            : `Original: ${formatBytes(file.size)} · Output: ${formatBytes(compressed.blob.size)} · ${compressed.compressed ? `${percentage}% smaller` : `${Math.abs(percentage)}% larger`} · ${compressed.outputType.split('/')[1].toUpperCase()}`;
         }
         if (sizeNote) {
-          sizeNote.hidden = compressed.compressed;
-          sizeNote.textContent = 'The JPEG export would be larger, so the original file is kept. Try a lower quality setting or use the Image Converter if you need a different format.';
+          sizeNote.hidden = !compressed.keptOriginal && compressed.compressed;
+          sizeNote.textContent = compressed.keptOriginal
+            ? 'Neither WebP nor JPEG was smaller at this quality, so the original file is kept. Try a lower quality setting or choose an output format.'
+            : 'The selected format is larger than the source. You can still download it, or choose Best size to avoid increasing file size.';
         }
         result?.removeAttribute('hidden');
-        if (status) status.textContent = compressed.compressed
-          ? 'Compression complete. Preview and download your smaller image below.'
-          : 'No size reduction. The original file is kept so your download is not larger.';
+        if (status) status.textContent = compressed.keptOriginal
+          ? 'No size reduction. The original file is kept so your download is not larger.'
+          : compressed.compressed
+            ? `Compression complete. Your ${compressed.outputType.split('/')[1].toUpperCase()} file is ${percentage}% smaller.`
+            : 'Export complete. The selected format is larger than the original.';
       } catch (error) {
         if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Something went wrong while compressing the image.';
       }
@@ -104,6 +123,18 @@ import ToolContent from '../../components/ToolContent.astro';
     });
 
     qualityInput?.addEventListener('change', () => { if (activeFile) void runCompression(); });
+    formatInput?.addEventListener('change', () => {
+      const isPng = formatInput.value === 'image/png';
+      if (qualityControl) qualityControl.hidden = isPng;
+      if (formatNote) formatNote.textContent = isPng
+        ? 'PNG is lossless; the quality slider does not apply. Transparency is preserved.'
+        : formatInput.value === 'image/jpeg'
+          ? 'JPEG does not support transparency; transparent areas are filled with white.'
+          : formatInput.value === 'image/webp'
+            ? 'WebP supports transparency and adjustable lossy quality.'
+            : 'Best size compares WebP and JPEG, then keeps the original if neither is smaller.';
+      if (activeFile) void runCompression();
+    });
 
     window.addEventListener('pagehide', () => {
       if (previousUrl) URL.revokeObjectURL(previousUrl);
