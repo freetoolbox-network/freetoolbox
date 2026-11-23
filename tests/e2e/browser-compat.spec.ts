@@ -67,6 +67,7 @@ async function uploadPng(page: Page): Promise<void> {
 
 test('WebKit decodes, compresses, previews and downloads a JPEG', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
+  await page.locator('#format').selectOption('image/jpeg');
   await page.locator('#image-file').setInputFiles({
     name: 'webkit-sample.png', mimeType: 'image/png', buffer: makeCompressiblePng(),
   });

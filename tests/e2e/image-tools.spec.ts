@@ -207,6 +207,7 @@ test('color picker provides separate HEX and RGB copy actions', async ({ page, c
 
 test('compressor exports a readable JPEG at the source dimensions and flattens transparency to white', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
+  await page.locator('#format').selectOption('image/jpeg');
   await uploadAlphaPng(page);
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
   const href = await page.locator('#download').getAttribute('href');
@@ -239,6 +240,45 @@ test('compressor exports a readable JPEG at the source dimensions and flattens t
     return pixel;
   }, href);
   expect(transparentAreaPixel.slice(0, 3).every(channel => channel >= 245)).toBe(true);
+});
+
+test('compressor exports WebP and lossless PNG while preserving transparency', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await page.locator('#format').selectOption('image/webp');
+  await uploadAlphaPng(page);
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  let href = await page.locator('#download').getAttribute('href');
+  let output = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const alpha = context.getImageData(1, 1, 1, 1).data[3];
+    bitmap.close();
+    return { type: blob.type, alpha };
+  }, href);
+  expect(output).toEqual({ type: 'image/webp', alpha: 0 });
+  await expect(page.locator('#download')).toHaveAttribute('download', 'alpha-sample-compressed.webp');
+
+  await page.locator('#format').selectOption('image/png');
+  await expect(page.locator('#quality-control')).toBeHidden();
+  await expect(page.locator('#status')).toContainText('Export complete', { timeout: 15_000 });
+  href = await page.locator('#download').getAttribute('href');
+  output = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const alpha = context.getImageData(1, 1, 1, 1).data[3];
+    bitmap.close();
+    return { type: blob.type, alpha };
+  }, href);
+  expect(output).toEqual({ type: 'image/png', alpha: 0 });
+  await expect(page.locator('#download')).toHaveAttribute('download', 'alpha-sample-converted.png');
 });
 
 test('resizer output has the exact requested pixel dimensions and preserves aspect ratio', async ({ page }) => {

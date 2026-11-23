@@ -20,7 +20,7 @@
 ## P2 — Core tools
 
 - [x] Define shared file validation, image decoding, and Canvas export utilities.
-- [x] Image Compressor: local processing, quality control, preview, size comparison, and download.
+- [x] Image Compressor: local processing, automatic smallest-output selection, explicit WebP/JPEG/PNG export, quality control, preview, size comparison, and download.
 - [x] Image Resizer: dimensions, aspect-ratio lock, output format, preview, and download.
 - [x] Image Converter: JPEG, PNG, and WebP conversion with transparency handling.
 - [x] Add unit tests for compressor, resizer, converter, cropper, Base64 validation, and Color Picker pixel sampling boundaries.
