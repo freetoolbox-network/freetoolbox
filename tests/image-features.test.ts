@@ -15,13 +15,15 @@ const bitmapClose = vi.fn();
 const bitmap = { width: 20, height: 10, close: bitmapClose } as unknown as ImageBitmap;
 const blob = new Blob(['encoded-image'], { type: 'image/png' });
 const fillRect = vi.fn();
+const clearRect = vi.fn();
 const drawImage = vi.fn();
-const context = { fillStyle: '', fillRect, drawImage, getImageData: vi.fn(() => ({ data: [15, 128, 255, 255] })) };
+const context = { fillStyle: '', fillRect, clearRect, drawImage, getImageData: vi.fn(() => ({ data: [15, 128, 255, 255] })) };
 const canvas = { width: 0, height: 0, getContext: vi.fn(() => context) } as unknown as HTMLCanvasElement;
 
 function resetCanvasMocks() {
   bitmapClose.mockReset();
   fillRect.mockReset();
+  clearRect.mockReset();
   drawImage.mockReset();
   context.getImageData.mockClear();
   canvas.width = 0;
@@ -37,14 +39,17 @@ afterEach(() => {
 });
 
 describe('image feature processing boundaries', () => {
-  it('compresses to JPEG, paints a white background, and releases bitmap and canvas', async () => {
+  it('best-size mode selects a smaller WebP candidate and releases bitmap and canvas', async () => {
     resetCanvasMocks();
+    const webp = new Blob(['webp'], { type: 'image/webp' });
+    vi.mocked(canvasToBlob).mockResolvedValueOnce(webp);
     const file = new File(['source-image-with-enough-bytes-to-be-smaller-than-output'], 'photo.png', { type: 'image/png' });
     const result = await compressImage(file, 75);
-    expect(result).toEqual({ blob, width: 20, height: 10, outputType: 'image/jpeg', compressed: true });
-    expect(fillRect).toHaveBeenCalledWith(0, 0, 20, 10);
+    expect(result).toEqual({ blob: webp, width: 20, height: 10, outputType: 'image/webp', compressed: true, keptOriginal: false });
+    expect(fillRect).not.toHaveBeenCalled();
     expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0);
-    expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/jpeg', 0.75);
+    expect(canvasToBlob).toHaveBeenNthCalledWith(1, canvas, 'image/webp', 0.75);
+    expect(canvasToBlob).toHaveBeenNthCalledWith(2, canvas, 'image/jpeg', 0.75);
     expect(bitmapClose).toHaveBeenCalledOnce();
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
@@ -53,10 +58,42 @@ describe('image feature processing boundaries', () => {
     resetCanvasMocks();
     const file = new File(['tiny'], 'already-optimized.webp', { type: 'image/webp' });
     const result = await compressImage(file, 80);
-    expect(result).toEqual({ blob: file, width: 20, height: 10, outputType: 'image/webp', compressed: false });
-    expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/jpeg', 0.8);
+    expect(result).toEqual({ blob: file, width: 20, height: 10, outputType: 'image/webp', compressed: false, keptOriginal: true });
+    expect(canvasToBlob).toHaveBeenNthCalledWith(1, canvas, 'image/webp', 0.8);
+    expect(canvasToBlob).toHaveBeenNthCalledWith(2, canvas, 'image/jpeg', 0.8);
     expect(bitmapClose).toHaveBeenCalledOnce();
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
+  });
+
+  it('exports an explicitly selected PNG without lossy quality', async () => {
+    resetCanvasMocks();
+    const png = new Blob(['png-output'], { type: 'image/png' });
+    vi.mocked(canvasToBlob).mockResolvedValue(png);
+    const file = new File(['source-is-smaller'], 'photo.webp', { type: 'image/webp' });
+    const result = await compressImage(file, 80, 'image/png');
+    expect(result).toEqual({ blob: png, width: 20, height: 10, outputType: 'image/png', compressed: false, keptOriginal: false });
+    expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/png', undefined);
+    expect(fillRect).not.toHaveBeenCalled();
+  });
+
+  it('exports an explicitly selected JPEG and flattens transparency onto white', async () => {
+    resetCanvasMocks();
+    const jpeg = new Blob(['jpeg'], { type: 'image/jpeg' });
+    vi.mocked(canvasToBlob).mockResolvedValue(jpeg);
+    const file = new File(['source'], 'photo.png', { type: 'image/png' });
+    const result = await compressImage(file, 70, 'image/jpeg');
+    expect(result.outputType).toBe('image/jpeg');
+    expect(result.compressed).toBe(true);
+    expect(result.keptOriginal).toBe(false);
+    expect(fillRect).toHaveBeenCalledWith(0, 0, 20, 10);
+    expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/jpeg', 0.7);
+  });
+
+  it('fails clearly when an explicitly selected encoder returns a different MIME type', async () => {
+    resetCanvasMocks();
+    vi.mocked(canvasToBlob).mockResolvedValue(new Blob(['png-fallback'], { type: 'image/png' }));
+    await expect(compressImage(new File(['source'], 'photo.png', { type: 'image/png' }), 80, 'image/webp'))
+      .rejects.toThrow('does not support WebP export');
   });
 
   it('converts to PNG without flattening transparency', async () => {
