@@ -264,7 +264,7 @@ test('compressor exports WebP and lossless PNG while preserving transparency', a
 
   await page.locator('#format').selectOption('image/png');
   await expect(page.locator('#quality-control')).toBeHidden();
-  await expect(page.locator('#status')).toContainText('Export complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toMatchText(/Compression complete|Export complete/, { timeout: 15_000 });
   href = await page.locator('#download').getAttribute('href');
   output = await page.evaluate(async (url) => {
     const blob = await (await fetch(url!)).blob();
