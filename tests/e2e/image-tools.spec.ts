@@ -155,6 +155,21 @@ test('color picker samples a pixel with keyboard access', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Copy HEX' })).toBeEnabled();
 });
 
+test('color picker provides separate HEX and RGB copy actions', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/tools/color-picker/');
+  await uploadPng(page);
+  await expect(page.locator('#picker')).toBeVisible({ timeout: 15_000 });
+  await page.locator('#source-image').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Copy HEX' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Copy RGB' })).toBeEnabled();
+
+  await page.getByRole('button', { name: 'Copy RGB' }).click();
+  await expect(page.locator('#status')).toContainText('RGB value copied to clipboard');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator('#rgb').textContent());
+});
+
 
 test('compressor exports a readable JPEG at the source dimensions and flattens transparency to white', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
