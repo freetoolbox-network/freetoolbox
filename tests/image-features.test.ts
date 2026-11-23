@@ -46,7 +46,7 @@ describe('image feature processing boundaries', () => {
     const file = new File(['source-image-with-enough-bytes-to-be-smaller-than-output'], 'photo.png', { type: 'image/png' });
     const result = await compressImage(file, 75);
     expect(result).toEqual({ blob: webp, width: 20, height: 10, outputType: 'image/webp', compressed: true, keptOriginal: false });
-    expect(fillRect).not.toHaveBeenCalled();
+    expect(fillRect).toHaveBeenCalledWith(0, 0, 20, 10);
     expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0);
     expect(canvasToBlob).toHaveBeenNthCalledWith(1, canvas, 'image/webp', 0.75);
     expect(canvasToBlob).toHaveBeenNthCalledWith(2, canvas, 'image/jpeg', 0.75);
@@ -69,7 +69,7 @@ describe('image feature processing boundaries', () => {
     resetCanvasMocks();
     const png = new Blob(['png-output'], { type: 'image/png' });
     vi.mocked(canvasToBlob).mockResolvedValue(png);
-    const file = new File(['source-is-smaller'], 'photo.webp', { type: 'image/webp' });
+    const file = new File(['x'], 'photo.webp', { type: 'image/webp' });
     const result = await compressImage(file, 80, 'image/png');
     expect(result).toEqual({ blob: png, width: 20, height: 10, outputType: 'image/png', compressed: false, keptOriginal: false });
     expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/png', undefined);
