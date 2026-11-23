@@ -208,7 +208,7 @@ test('color picker provides separate HEX and RGB copy actions', async ({ page, c
 test('compressor exports a readable JPEG at the source dimensions and flattens transparency to white', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadAlphaPng(page);
-  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
   const href = await page.locator('#download').getAttribute('href');
   const output = await page.evaluate(async (url) => {
     const response = await fetch(url!);
@@ -391,14 +391,14 @@ test('replacing a processed image revokes the previous download URL and uses the
   await page.locator('#image-file').setInputFiles({
     name: 'first.png', mimeType: 'image/png', buffer: makePng(),
   });
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   const firstUrl = await page.locator('#download').getAttribute('href');
   expect(firstUrl).toMatch(/^blob:/);
 
   await page.locator('#image-file').setInputFiles({
     name: 'second.png', mimeType: 'image/png', buffer: makePng(),
   });
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   await expect(page.locator('#download')).toHaveAttribute('download', 'second.png');
   const revoked = await page.evaluate(() =>
     (window as Window & { __revokedObjectUrls?: string[] }).__revokedObjectUrls ?? [],
@@ -516,7 +516,7 @@ test('a slower earlier image cannot overwrite a newer compressor result', async 
   await page.locator('#image-file').setInputFiles({
     name: 'fast-second.png', mimeType: 'image/png', buffer: makePng(),
   });
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second.png');
   await page.waitForTimeout(650);
   await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second.png');
