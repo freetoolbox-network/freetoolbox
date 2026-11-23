@@ -46,3 +46,40 @@ test('robots and sitemap reference the assigned production hostname and all publ
   }
   expect(sitemap).not.toContain('localhost');
 });
+
+test('all public pages have page-specific metadata, canonical URLs, and valid WebSite structured data', async ({ page }) => {
+  const routes = [
+    '/', '/about/', '/privacy-policy/', '/terms/', '/contact/',
+    '/tools/image-compressor/', '/tools/image-resizer/', '/tools/image-converter/',
+    '/tools/image-cropper/', '/tools/image-to-base64/', '/tools/color-picker/',
+  ];
+  const titles = new Set<string>();
+
+  for (const route of routes) {
+    await page.goto(route);
+    const title = await page.title();
+    titles.add(title);
+    expect(title).toContain('FreeToolBox');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${productionOrigin}${route}`);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${productionOrigin}${route}`);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+
+    const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(jsonLd ?? 'null')).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'FreeToolBox',
+      url: productionOrigin,
+    });
+  }
+  expect(titles.size).toBe(routes.length);
+});
+
+test('terms page publishes the working support contact and does not show the old placeholder', async ({ page }) => {
+  await page.goto('/terms/');
+  await expect(page.getByRole('link', { name: 'woainixinghunbuxiu@gmail.com' })).toHaveAttribute('href', 'mailto:woainixinghunbuxiu@gmail.com');
+  await expect(page.getByText(/support contact has not yet been published/i)).toHaveCount(0);
+});
