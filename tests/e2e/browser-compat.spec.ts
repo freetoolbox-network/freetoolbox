@@ -91,6 +91,29 @@ test('WebKit decodes, compresses, previews and downloads a JPEG', async ({ page 
   expect(output).toEqual({ type: 'image/jpeg', width: 128, height: 128 });
 });
 
+test('WebKit compressor exports WebP with the requested MIME type and filename', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await page.locator('#format').selectOption('image/webp');
+  await page.locator('#image-file').setInputFiles({
+    name: 'webkit-sample.png', mimeType: 'image/png', buffer: makeCompressiblePng(),
+  });
+  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  const href = await page.locator('#download').getAttribute('href');
+  const output = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const result = { type: blob.type, width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return result;
+  }, href);
+  expect(output).toEqual({ type: 'image/webp', width: 128, height: 128 });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#download').click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('webkit-sample-compressed.webp');
+});
+
 test('WebKit resizes to exact dimensions and downloads the selected format', async ({ page }) => {
   await page.goto('/tools/image-resizer/');
   await uploadPng(page);
