@@ -29,7 +29,7 @@
 
 - [x] Image Cropper: crop coordinates and dimensions, local processing, preview, and download.
 - [x] Image to Base64: encode locally, copy result, and download as a text file.
-- [x] Color Picker: sample pixels and copy HEX values from a locally loaded image.
+- [x] Color Picker: sample pixels and copy both HEX and RGB values from a locally loaded image; reset sampled values when a new image is selected.
 
 ## P4 — Quality and discovery
 

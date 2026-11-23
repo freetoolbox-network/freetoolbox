@@ -155,6 +155,27 @@ test('color picker samples a pixel with keyboard access', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Copy HEX' })).toBeEnabled();
 });
 
+test('color picker clears sampled values when a new image is selected', async ({ page }) => {
+  await page.goto('/tools/color-picker/');
+  await uploadPng(page);
+  await expect(page.locator('#picker')).toBeVisible({ timeout: 15_000 });
+  await page.locator('#source-image').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Copy HEX' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Copy RGB' })).toBeEnabled();
+
+  await page.locator('#image-file').setInputFiles({
+    name: 'replacement.png',
+    mimeType: 'image/png',
+    buffer: makePng(),
+  });
+  await expect(page.locator('#picker')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Copy HEX' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Copy RGB' })).toBeDisabled();
+  await expect(page.locator('#hex')).toHaveText('#------');
+  await expect(page.locator('#rgb')).toHaveText('RGB values appear here');
+});
+
 test('color picker provides separate HEX and RGB copy actions', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/tools/color-picker/');

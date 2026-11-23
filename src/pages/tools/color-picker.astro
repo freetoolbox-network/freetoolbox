@@ -51,12 +51,25 @@ import ToolContent from '../../components/ToolContent.astro';
     let currentHex = '';
     let revision = 0;
 
+    function resetSample() {
+      currentHex = '';
+      if (hexLabel) hexLabel.textContent = '#------';
+      if (rgbLabel) rgbLabel.textContent = 'RGB values appear here';
+      if (swatch) swatch.style.backgroundColor = 'transparent';
+      if (copy) copy.disabled = true;
+      if (copyRgb) copyRgb.disabled = true;
+    }
+
     fileInput?.addEventListener('change', async () => {
       const currentRevision = ++revision;
       picker?.setAttribute('hidden', '');
+      resetSample();
       if (imageUrl) { URL.revokeObjectURL(imageUrl); imageUrl = null; }
       const file = fileInput.files?.[0];
-      if (!file) return;
+      if (!file) {
+        if (status) status.textContent = 'Select an image to get started.';
+        return;
+      }
       const validationError = validateImageFile(file);
       if (validationError) {
         if (status) status.textContent = validationError;
@@ -77,6 +90,11 @@ import ToolContent from '../../components/ToolContent.astro';
           if (dimensions) dimensions.textContent = `Image size: ${width} × ${height} px. Click the image to sample a color.`;
           picker?.removeAttribute('hidden');
           if (status) status.textContent = 'Image ready. Click or focus the image and press Enter to sample its center.';
+        };
+        image.onerror = () => {
+          if (currentRevision !== revision) return;
+          if (imageUrl) { URL.revokeObjectURL(imageUrl); imageUrl = null; }
+          if (status) status.textContent = 'Could not display this image. Please choose another file.';
         };
         image.src = imageUrl;
       } catch (error) {
