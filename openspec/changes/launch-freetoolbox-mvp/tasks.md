@@ -34,7 +34,9 @@
 ## P4 — Quality and discovery
 
 - [x] Write OpenSpec behavior and acceptance criteria for all six tools.
-- [x] Add unit tests for file type, size, empty-file, and binary-signature validation.\n- [x] Add unit tests for image byte formatting, Canvas export success/failure, and object URL replacement/revocation.\n- [x] Add unit tests for image decode safety: signature mismatch, pre-decode pixel limits, post-decode pixel limits, and unsupported browser APIs.
+- [x] Add unit tests for file type, size, empty-file, and binary-signature validation.
+- [x] Add unit tests for image byte formatting, Canvas export success/failure, and object URL replacement/revocation.
+- [x] Add unit tests for image decode safety: signature mismatch, pre-decode pixel limits, post-decode pixel limits, and unsupported browser APIs.
 - [x] Verify oversized PNG headers are rejected before browser bitmap decoding in Chromium E2E.
 - [x] Cover JPEG SOF and WebP VP8X, VP8, and VP8L dimension-header parsing with unit tests.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
