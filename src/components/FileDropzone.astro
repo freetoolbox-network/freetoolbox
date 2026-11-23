@@ -9,8 +9,8 @@ const { inputId = 'image-file', accept = 'image/jpeg,image/png,image/webp', titl
 ---
 <div class="file-dropzone" data-file-dropzone>
   <label for={inputId}><strong>{title}</strong></label>
-  <p class="file-dropzone__hint">{hint}</p>
-  <input id={inputId} type="file" accept={accept} />
+  <p class="file-dropzone__hint" id={`${inputId}-hint`}>{hint}</p>
+  <input id={inputId} type="file" accept={accept} aria-describedby={`${inputId}-hint`} />
   <p class="file-dropzone__drop-hint" aria-hidden="true">or drag and drop an image here</p>
 </div>
 <script>
