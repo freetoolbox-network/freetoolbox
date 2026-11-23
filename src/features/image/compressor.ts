@@ -6,6 +6,7 @@ export interface CompressionResult {
   width: number;
   height: number;
   outputType: RasterOutputType;
+  compressed: boolean;
 }
 
 export async function compressImage(
@@ -33,7 +34,11 @@ export async function compressImage(
     const quality = Math.min(1, Math.max(0.1, qualityPercent / 100));
     const blob = await canvasToBlob(canvas, 'image/jpeg', quality);
 
-    return { blob, width, height, outputType: 'image/jpeg' };
+    // Re-encoding an optimized image can increase its size. Keep the original in that case.
+    if (blob.size >= file.size) {
+      return { blob: file, width, height, outputType: file.type as RasterOutputType, compressed: false };
+    }
+    return { blob, width, height, outputType: 'image/jpeg', compressed: true };
   } finally {
     bitmap.close();
     // Release the potentially large backing store promptly.

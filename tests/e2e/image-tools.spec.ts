@@ -43,25 +43,23 @@ function makePng(): Buffer {
 function makeAlphaPng(): Buffer {
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   const header = Buffer.alloc(13);
-  header.writeUInt32BE(8, 0);
-  header.writeUInt32BE(8, 4);
+  header.writeUInt32BE(128, 0);
+  header.writeUInt32BE(128, 4);
   header[8] = 8;
   header[9] = 6;
   const rows: number[] = [];
-  for (let y = 0; y < 8; y++) {
-    rows.push(0); // PNG filter: None
-    for (let x = 0; x < 8; x++) {
-      // A 4x4 transparent block gives JPEG chroma subsampling room to settle
-      // before the sampled white pixel, away from the opaque red boundary.
-      rows.push(...(x < 4 && y < 4 ? [0, 0, 0, 0] : [255, 0, 0, 255]));
+  let seed = 123456789;
+  for (let y = 0; y < 128; y++) {
+    rows.push(0);
+    for (let x = 0; x < 128; x++) {
+      if (x < 16 && y < 16) rows.push(0, 0, 0, 0);
+      else {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        rows.push(seed & 255, (seed >>> 8) & 255, (seed >>> 16) & 255, 255);
+      }
     }
   }
-  return Buffer.concat([
-    signature,
-    pngChunk('IHDR', header),
-    pngChunk('IDAT', deflateSync(Buffer.from(rows))),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
+  return Buffer.concat([signature, pngChunk('IHDR', header), pngChunk('IDAT', deflateSync(Buffer.from(rows))), pngChunk('IEND', Buffer.alloc(0))]);
 }
 
 async function uploadAlphaPng(page: Page): Promise<void> {
@@ -103,6 +101,21 @@ test('compressor uploads, processes, previews and exposes a download', async ({ 
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
   await expect(page.locator('#preview')).toBeVisible();
   await expect(page.locator('#download')).toHaveAttribute('href', /^blob:/);
+});
+
+test('keeps an already optimized source when JPEG encoding would increase its size', async ({ page }) => {
+  await page.goto('/tools/image-compressor/');
+  await uploadPng(page);
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
+  await expect(page.locator('#size-note')).toBeVisible();
+  await expect(page.locator('#download')).toHaveAttribute('download', 'sample.png');
+  await expect(page.locator('#download')).toHaveText('Download original image');
+  const output = await page.evaluate(async (url) => {
+    const blob = await (await fetch(url!)).blob();
+    return { type: blob.type, size: blob.size };
+  }, await page.locator('#download').getAttribute('href'));
+  expect(output.type).toBe('image/png');
+  expect(output.size).toBe(makePng().length);
 });
 
 test('resizer changes dimensions and creates a downloadable image', async ({ page }) => {
@@ -212,8 +225,8 @@ test('compressor exports a readable JPEG at the source dimensions and flattens t
     return result;
   }, href);
   expect(output.type).toBe('image/jpeg');
-  expect(output.width).toBe(8);
-  expect(output.height).toBe(8);
+  expect(output.width).toBe(128);
+  expect(output.height).toBe(128);
   const transparentAreaPixel = await page.evaluate(async (url) => {
     const bitmap = await createImageBitmap(await (await fetch(url!)).blob());
     const canvas = document.createElement('canvas');

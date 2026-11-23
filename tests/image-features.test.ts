@@ -39,12 +39,22 @@ afterEach(() => {
 describe('image feature processing boundaries', () => {
   it('compresses to JPEG, paints a white background, and releases bitmap and canvas', async () => {
     resetCanvasMocks();
-    const file = new File(['image'], 'photo.png', { type: 'image/png' });
+    const file = new File(['source-image-with-enough-bytes-to-be-smaller-than-output'], 'photo.png', { type: 'image/png' });
     const result = await compressImage(file, 75);
-    expect(result).toEqual({ blob, width: 20, height: 10, outputType: 'image/jpeg' });
+    expect(result).toEqual({ blob, width: 20, height: 10, outputType: 'image/jpeg', compressed: true });
     expect(fillRect).toHaveBeenCalledWith(0, 0, 20, 10);
     expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0);
     expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/jpeg', 0.75);
+    expect(bitmapClose).toHaveBeenCalledOnce();
+    expect([canvas.width, canvas.height]).toEqual([0, 0]);
+  });
+
+  it('keeps the original file when JPEG re-encoding would make it larger', async () => {
+    resetCanvasMocks();
+    const file = new File(['tiny'], 'already-optimized.webp', { type: 'image/webp' });
+    const result = await compressImage(file, 80);
+    expect(result).toEqual({ blob: file, width: 20, height: 10, outputType: 'image/webp', compressed: false });
+    expect(canvasToBlob).toHaveBeenCalledWith(canvas, 'image/jpeg', 0.8);
     expect(bitmapClose).toHaveBeenCalledOnce();
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
