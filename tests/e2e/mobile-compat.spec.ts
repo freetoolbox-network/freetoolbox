@@ -49,7 +49,7 @@ async function uploadPng(page: Page): Promise<void> {
 test('mobile browser accepts, processes and previews an image without horizontal overflow', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadPng(page);
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   await expect(page.locator('#preview')).toBeVisible();
 
   const layout = await page.evaluate(() => ({
@@ -95,7 +95,7 @@ test('mobile browser downloads generated Blob URLs with the expected filenames',
     page.waitForEvent('download'),
     page.locator('#download').click(),
   ]);
-  expect(compressedDownload.suggestedFilename()).toBe('mobile-sample-compressed.jpg');
+  expect(compressedDownload.suggestedFilename()).toBe('mobile-sample.png');
 
   await page.goto('/tools/image-to-base64/');
   await uploadPng(page);

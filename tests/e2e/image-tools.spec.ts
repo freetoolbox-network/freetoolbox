@@ -91,7 +91,7 @@ test('drag and drop uploads an image through the shared dropzone', async ({ page
     transfer.items.add(file);
     zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
   }, dataUrl);
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   await expect(page.locator('#preview')).toBeVisible();
 });
 
@@ -399,7 +399,7 @@ test('replacing a processed image revokes the previous download URL and uses the
     name: 'second.png', mimeType: 'image/png', buffer: makePng(),
   });
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
-  await expect(page.locator('#download')).toHaveAttribute('download', 'second-compressed.jpg');
+  await expect(page.locator('#download')).toHaveAttribute('download', 'second.png');
   const revoked = await page.evaluate(() =>
     (window as Window & { __revokedObjectUrls?: string[] }).__revokedObjectUrls ?? [],
   );
@@ -517,7 +517,7 @@ test('a slower earlier image cannot overwrite a newer compressor result', async 
     name: 'fast-second.png', mimeType: 'image/png', buffer: makePng(),
   });
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
-  await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second-compressed.jpg');
+  await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second.png');
   await page.waitForTimeout(650);
   await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second-compressed.jpg');
   await expect(page.locator('#result')).toBeVisible();

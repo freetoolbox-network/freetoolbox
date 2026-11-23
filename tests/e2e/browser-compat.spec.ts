@@ -38,6 +38,25 @@ function makePng(): Buffer {
   ]);
 }
 
+function makeCompressiblePng(): Buffer {
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(128, 0);
+  header.writeUInt32BE(128, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const rows: number[] = [];
+  let seed = 987654321;
+  for (let y = 0; y < 128; y++) {
+    rows.push(0);
+    for (let x = 0; x < 128; x++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      rows.push(seed & 255, (seed >>> 8) & 255, (seed >>> 16) & 255);
+    }
+  }
+  return Buffer.concat([signature, pngChunk('IHDR', header), pngChunk('IDAT', deflateSync(Buffer.from(rows))), pngChunk('IEND', Buffer.alloc(0))]);
+}
+
 async function uploadPng(page: Page): Promise<void> {
   await page.locator('#image-file').setInputFiles({
     name: 'webkit-sample.png',
@@ -48,7 +67,9 @@ async function uploadPng(page: Page): Promise<void> {
 
 test('WebKit decodes, compresses, previews and downloads a JPEG', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
-  await uploadPng(page);
+  await page.locator('#image-file').setInputFiles({
+    name: 'webkit-sample.png', mimeType: 'image/png', buffer: makeCompressiblePng(),
+  });
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
   await expect(page.locator('#preview')).toBeVisible();
 
