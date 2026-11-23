@@ -278,7 +278,7 @@ test('compressor exports WebP and lossless PNG while preserving transparency', a
     return { type: blob.type, alpha };
   }, href);
   expect(output).toEqual({ type: 'image/png', alpha: 0 });
-  await expect(page.locator('#download')).toHaveAttribute('download', 'alpha-sample-converted.png');
+  await expect(page.locator('#download')).toHaveAttribute('download', 'alpha-sample-compressed.png');
 });
 
 test('resizer output has the exact requested pixel dimensions and preserves aspect ratio', async ({ page }) => {
@@ -648,6 +648,7 @@ test('shows a clear export error and hides the result when canvas encoding fails
     };
   });
   await page.goto('/tools/image-compressor/');
+  await page.locator('#format').selectOption('image/jpeg');
   await uploadPng(page);
   await expect(page.locator('#status')).toContainText('browser could not export this image');
   await expect(page.locator('#result')).toBeHidden();
