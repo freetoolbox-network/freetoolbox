@@ -87,7 +87,7 @@ test('WebKit decodes, compresses, previews and downloads a JPEG', async ({ page 
     bitmap.close();
     return result;
   }, href);
-  expect(output).toEqual({ type: 'image/jpeg', width: 2, height: 2 });
+  expect(output).toEqual({ type: 'image/jpeg', width: 128, height: 128 });
 });
 
 test('WebKit resizes to exact dimensions and downloads the selected format', async ({ page }) => {
