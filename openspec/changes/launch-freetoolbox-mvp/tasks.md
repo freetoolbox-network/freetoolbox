@@ -70,4 +70,4 @@
 - [x] Document ad inventory, activation gates, and safe placement principles.
 - [x] Add tool-specific English usage guides, use cases, FAQs, and related-tool internal links.
 - [x] Add E2E coverage for all six tool-page return links, FAQ sections, related-tool links, and navigation back to the homepage tool directory.
-- [ ] Document maintenance and content-quality process.
+- [x] Document maintenance and content-quality process.

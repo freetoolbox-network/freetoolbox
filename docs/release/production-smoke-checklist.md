@@ -1,0 +1,65 @@
+# Production Smoke-Test Checklist
+
+## Purpose and status
+
+This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
+
+- Production URL: https://freetoolbox-1lw.pages.dev
+- Current release commit at checklist creation: `844f4532b3fc249acc3b563c356cbdf4014b42ff`
+- Last automated deployment: GitHub Actions run [45121190435](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45121190435)
+- Execution status: **Not yet run as a live production smoke test**
+- Record date, device, OS, browser version, result, and evidence for every run.
+
+## Before testing
+
+- [ ] Confirm the live site's deployed commit matches the intended release.
+- [ ] Open the site over HTTPS on a clean browser session.
+- [ ] Confirm no unexpected console errors or failed first-party asset requests.
+- [ ] Confirm privacy and contact pages show the current support address.
+- [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
+
+## Six-tool functional checks
+
+For every tool, use a valid JPG, PNG, and WebP sample where applicable. Also test an unsupported file, a file over 20 MB, and a malformed image. Confirm the user receives a clear error and can recover by selecting a valid image.
+
+| Tool | Action | Expected result |
+|---|---|---|
+| Image Compressor | Compress a sample image at a changed quality setting | Preview appears, output is JPEG, size comparison is shown, download opens as a valid image |
+| Image Resizer | Set exact dimensions and toggle aspect-ratio lock | Output dimensions match requested values; invalid or excessive dimensions are rejected |
+| Image Converter | Convert among JPG, PNG, and WebP | Download MIME type and extension match; transparent PNG/WebP converted to JPEG has a white background |
+| Image Cropper | Crop an in-bounds rectangle, then try an out-of-bounds rectangle | Output has exact crop dimensions; invalid crop is rejected with a useful message |
+| Image to Base64 | Encode a sample, copy, and download text | Data URL prefix matches source MIME; decoding the Base64 payload reproduces original bytes |
+| Color Picker | Sample known pixels, copy HEX and RGB, then select another image | Values match sampled pixels; both copy actions work; previous values clear on new selection |
+
+## Navigation, recovery, and privacy
+
+- [ ] Open every tool from the homepage and return using the tool's own return link.
+- [ ] Verify browser Back and homepage navigation.
+- [ ] Verify empty state, invalid file, processing error, and repeated file selection.
+- [ ] Confirm image processing does not send image bytes to a FreeToolBox application endpoint (inspect browser Network panel).
+- [ ] Confirm previews and downloads work after repeated processing without stale results.
+- [ ] Check keyboard operation and visible focus for upload, tool controls, copy, and download.
+
+## Real-device matrix
+
+Emulation is useful regression coverage but is not a substitute for physical devices.
+
+| Device | Browser | Required checks | Status |
+|---|---|---|---|
+| Physical iPhone | Safari | Photo picker, file selection, processing, clipboard fallback, Blob download/save/share | Not tested |
+| Physical Android phone | Chrome | File picker, processing, clipboard, Blob download/open | Not tested |
+| Desktop | Chrome | All six workflows, downloads, keyboard access | Not tested live |
+| Desktop | Safari or Firefox | Core workflows and download behavior | Not tested live |
+
+## Responsive layout and reserved ad inventory
+
+- [ ] At 320–390 px, verify no horizontal overflow and no clipped tool controls.
+- [ ] At tablet widths, verify navigation, tool cards, and tool panels remain usable.
+- [ ] At desktop widths, verify content width and spacing.
+- [ ] Inspect the top leaderboard placeholder and homepage inline placeholder at mobile and desktop widths.
+- [ ] Confirm placeholders do not overlap upload, process, copy, preview, or download controls.
+- [ ] Keep advertising disabled during this test. Do not insert live ad scripts merely to validate placeholder geometry.
+
+## Sign-off
+
+A test is complete only when the tester records the actual device/browser, date, result, and any issue reference. Failed checks must be fixed and rerun. Do not mark this checklist complete based on CI alone.
