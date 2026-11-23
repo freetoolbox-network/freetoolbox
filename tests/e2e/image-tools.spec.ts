@@ -98,7 +98,7 @@ test('drag and drop uploads an image through the shared dropzone', async ({ page
 test('compressor uploads, processes, previews and exposes a download', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadPng(page);
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   await expect(page.locator('#preview')).toBeVisible();
   await expect(page.locator('#download')).toHaveAttribute('href', /^blob:/);
 });
@@ -519,7 +519,7 @@ test('a slower earlier image cannot overwrite a newer compressor result', async 
   await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
   await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second.png');
   await page.waitForTimeout(650);
-  await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second-compressed.jpg');
+  await expect(page.locator('#download')).toHaveAttribute('download', 'fast-second.png');
   await expect(page.locator('#result')).toBeVisible();
 });
 

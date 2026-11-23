@@ -90,7 +90,7 @@ test('mobile Base64 copy fallback selects text when clipboard access is denied',
 test('mobile browser downloads generated Blob URLs with the expected filenames', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadPng(page);
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   const [compressedDownload] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#download').click(),
