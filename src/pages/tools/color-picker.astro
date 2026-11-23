@@ -16,7 +16,7 @@ import ToolContent from '../../components/ToolContent.astro';
         <div class="color-result">
           <span id="swatch" aria-hidden="true"></span>
           <div><strong id="hex">#------</strong><p id="rgb">RGB values appear here</p></div>
-          <button id="copy" type="button" disabled>Copy HEX</button>
+          <div class="color-copy-actions"><button id="copy" type="button" disabled>Copy HEX</button><button id="copy-rgb" type="button" disabled>Copy RGB</button></div>
         </div>
       </div>
     </section>
@@ -27,9 +27,10 @@ import ToolContent from '../../components/ToolContent.astro';
     .color-result { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid #e5eae5; border-radius:12px; }
     #swatch { width:52px; height:52px; flex:0 0 52px; border-radius:9px; background:transparent; border:1px solid #dce3dd; }
     #rgb { margin:4px 0 0; color:#68746e; font-size:.9rem; }
-    .color-result button { margin-left:auto; }
+    .color-copy-actions { display:flex; gap:8px; margin-left:auto; flex-wrap:wrap; }
+    .color-copy-actions button { margin:0; }
     [hidden] { display:none !important; }
-    @media(max-width:480px) { .color-result { flex-wrap:wrap; } .color-result button { margin-left:0; } }
+    @media(max-width:480px) { .color-result { flex-wrap:wrap; } .color-copy-actions { margin-left:0; } }
   </style>
   <script>
     import { sampleImagePixel } from '../../features/image/color-picker';
@@ -45,6 +46,7 @@ import ToolContent from '../../components/ToolContent.astro';
     const hexLabel = document.querySelector<HTMLElement>('#hex');
     const rgbLabel = document.querySelector<HTMLElement>('#rgb');
     const copy = document.querySelector<HTMLButtonElement>('#copy');
+    const copyRgb = document.querySelector<HTMLButtonElement>('#copy-rgb');
     let imageUrl: string | null = null;
     let currentHex = '';
     let revision = 0;
@@ -94,6 +96,7 @@ import ToolContent from '../../components/ToolContent.astro';
         if (rgbLabel) rgbLabel.textContent = color.rgb;
         if (swatch) swatch.style.backgroundColor = color.hex;
         if (copy) copy.disabled = false;
+        if (copyRgb) copyRgb.disabled = false;
         if (status) status.textContent = `Sampled pixel at (${x}, ${y}).`;
       } catch (error) {
         if (status) status.textContent = error instanceof Error ? error.message : 'Could not sample this pixel.';
@@ -108,15 +111,19 @@ import ToolContent from '../../components/ToolContent.astro';
         pickAt(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
       }
     });
-    copy?.addEventListener('click', async () => {
-      if (!currentHex) return;
+    async function copyColor(value: string, label: 'HEX' | 'RGB') {
+      if (!value) return;
       try {
-        await navigator.clipboard.writeText(currentHex);
-        if (status) status.textContent = `${currentHex} copied to clipboard.`;
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+        await navigator.clipboard.writeText(value);
+        if (status) status.textContent = `${label} value copied to clipboard.`;
       } catch {
-        if (status) status.textContent = 'Clipboard access is unavailable in this browser.';
+        if (status) status.textContent = `Clipboard access is unavailable. Select the displayed ${label} value and copy it manually.`;
       }
-    });
+    }
+
+    copy?.addEventListener('click', () => { void copyColor(currentHex, 'HEX'); });
+    copyRgb?.addEventListener('click', () => { void copyColor(rgbLabel?.textContent ?? '', 'RGB'); });
     window.addEventListener('pagehide', () => { if (imageUrl) URL.revokeObjectURL(imageUrl); });
   </script>
 </MainLayout>
