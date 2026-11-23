@@ -208,7 +208,7 @@ test('color picker provides separate HEX and RGB copy actions', async ({ page, c
 test('compressor exports a readable JPEG at the source dimensions and flattens transparency to white', async ({ page }) => {
   await page.goto('/tools/image-compressor/');
   await uploadAlphaPng(page);
-  await expect(page.locator('#status')).toContainText('Compression complete', { timeout: 15_000 });
+  await expect(page.locator('#status')).toContainText('No size reduction', { timeout: 15_000 });
   const href = await page.locator('#download').getAttribute('href');
   const output = await page.evaluate(async (url) => {
     const response = await fetch(url!);
