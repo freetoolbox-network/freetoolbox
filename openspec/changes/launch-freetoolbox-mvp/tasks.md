@@ -15,7 +15,7 @@
 - [x] Add a shared accessible upload/dropzone component used by all six image tools.
 - [x] Align the public privacy and contact pages with the current no-analytics, no-advertising, browser-local processing configuration.
 - [ ] Complete jurisdiction-specific legal review of the Privacy Policy and Terms before commercial launch.
-- [ ] Publish a working public support/privacy contact channel before commercial launch.
+- [x] Publish a working public support/privacy contact channel before commercial launch.
 
 ## P2 — Core tools
 
@@ -40,6 +40,7 @@
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
 - [x] Verify actual output pixels, alpha handling, exact resized/cropped dimensions, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E.
 - [x] Add canonical URLs, Open Graph metadata, static sitemap, and robots.txt.
+- [x] Add a custom 404 page with clear recovery links and automated SEO/robots/sitemap checks.
 - [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, upload error handling, and drag-and-drop upload in Chromium E2E tests.
 - [x] Verify all six tool panels and homepage ad placements at additional mobile, tablet, and desktop viewport widths in Chromium E2E.
 - [x] Verify stale image-processing failures cannot overwrite newer results, and Canvas export failures produce a visible error without exposing a stale download.
