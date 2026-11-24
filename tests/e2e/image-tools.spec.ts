@@ -366,6 +366,24 @@ test('cropper supports drag repositioning, zoom and square output', async ({ pag
   expect(output.width).toBe(output.height);
 });
 
+test('cropper supports keyboard repositioning with fine adjustment', async ({ page }) => {
+  await page.goto('/tools/image-cropper/');
+  await uploadAlphaPng(page);
+  await page.getByRole('button', { name: 'Square' }).click();
+  await page.locator('#zoom').fill('1.4');
+  const stage = page.locator('#crop-stage');
+  const image = page.locator('#source-preview');
+  const before = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.left));
+  await stage.focus();
+  await stage.press('ArrowRight');
+  const afterArrow = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.left));
+  expect(afterArrow).toBeGreaterThan(before);
+  await stage.press('Shift+ArrowDown');
+  const afterFineAdjust = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.top));
+  const beforeFineAdjust = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.top));
+  expect(afterFineAdjust).toBeGreaterThan(beforeFineAdjust - 2);
+});
+
 test('cropper exports circular crops as PNG with transparent corners', async ({ page }) => {
   await page.goto('/tools/image-cropper/');
   await uploadAlphaPng(page);

@@ -16,10 +16,10 @@ import ToolContent from '../../components/ToolContent.astro';
 <button type="button" class="shape-button" data-shape="square" aria-pressed="false">Square</button>
 <button type="button" class="shape-button" data-shape="circle" aria-pressed="false">Circle</button>
 </div>
-<div id="crop-stage" class="crop-stage" aria-label="Drag the image to reposition it">
+<div id="crop-stage" class="crop-stage" role="group" tabindex="0" aria-label="Crop preview. Drag the image or use arrow keys to reposition it. Hold Shift for smaller adjustments." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight">
 <img id="source-preview" alt="Image being cropped" draggable="false" />
 <div id="crop-frame" class="crop-frame" aria-hidden="true"><span></span></div>
-<div class="stage-hint">Drag image to reposition</div>
+<div class="stage-hint">Drag image or focus here and use arrow keys · Shift for fine adjustments</div>
 </div>
 <div class="zoom-control">
 <label for="zoom">Zoom <output id="zoom-value">1.0×</output></label>
@@ -41,7 +41,7 @@ import ToolContent from '../../components/ToolContent.astro';
 .tool-panel .shape-button{flex:1;min-height:40px;padding:8px 12px;border:1px solid #dce5de;background:#fff;color:#42544a}
 .tool-panel .shape-button.is-active{border-color:#187653;background:#eaf4ed;color:#10583d;box-shadow:inset 0 0 0 1px #187653}
 .crop-stage{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:12px;background-color:#202923;background-image:linear-gradient(45deg,#2b352e 25%,transparent 25%),linear-gradient(-45deg,#2b352e 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2b352e 75%),linear-gradient(-45deg,transparent 75%,#2b352e 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;touch-action:none;cursor:grab;user-select:none}
-.crop-stage.is-dragging{cursor:grabbing}
+.crop-stage.is-dragging{cursor:grabbing}.crop-stage:focus-visible{outline:3px solid #187653;outline-offset:3px}
 #source-preview{position:absolute;max-width:none;max-height:none;pointer-events:none;user-select:none}
 .crop-frame{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.56),0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .crop-frame:before,.crop-frame:after,.crop-frame span:before,.crop-frame span:after{position:absolute;content:"";background:rgba(255,255,255,.48)}
@@ -140,6 +140,15 @@ stage?.addEventListener('pointerdown',e=>{if(!sourceWidth)return;drag={id:e.poin
 stage?.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;left=drag.left+e.clientX-drag.x;top=drag.top+e.clientY-drag.y;render();coordinates();result?.setAttribute('hidden','')});
 const endDrag=(e:PointerEvent)=>{if(drag?.id===e.pointerId)drag=null;stage?.classList.remove('is-dragging')};
 stage?.addEventListener('pointerup',endDrag);stage?.addEventListener('pointercancel',endDrag);
+stage?.addEventListener('keydown',e=>{
+ if(!sourceWidth||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();const step=e.shiftKey?1:10;
+ if(e.key==='ArrowLeft')left-=step;
+ if(e.key==='ArrowRight')left+=step;
+ if(e.key==='ArrowUp')top-=step;
+ if(e.key==='ArrowDown')top+=step;
+ render();coordinates();result?.setAttribute('hidden','');
+});
 button?.addEventListener('click',async()=>{
  const file=fileInput?.files?.[0];if(!file||!format)return;const rev=revision,crop=coordinates();
  if(crop.width<1||crop.height<1){if(status)status.textContent='The selected crop area is too small. Adjust the image and try again.';return}
