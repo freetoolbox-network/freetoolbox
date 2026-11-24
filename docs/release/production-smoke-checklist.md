@@ -5,8 +5,8 @@
 This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
 
 - Production URL: https://freetoolbox-1lw.pages.dev
-- Current release commit: `f98b0a0a9487702770867dd103fa75ec0d35bf0d`
-- Corresponding successful GitHub Actions run: [45386487599](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45386487599) (validation and Cloudflare Pages deployment both succeeded)
+- Latest verified production code commit: `4ed9b2363803c8c804cfdaae16e00204ef038bc2`
+- Corresponding successful GitHub Actions run: [45470876735](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45470876735) (validation and Cloudflare Pages deployment both succeeded)
 - Execution status: **Not yet run as a live production smoke test**
 - For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
@@ -19,7 +19,7 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
 - [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
-- [ ] Confirm the deployed release matches commit `f98b0a0a9487702770867dd103fa75ec0d35bf0d` before recording results; update this line after each later release.
+- [ ] Confirm the deployed release matches commit `4ed9b2363803c8c804cfdaae16e00204ef038bc2` before recording results; update this line after each later release.
 
 ## Six-tool functional checks
 
@@ -30,7 +30,7 @@ For every tool, use a valid JPG, PNG, and WebP sample where applicable. Also tes
 | Image Compressor | Test Best size, then explicitly export WebP, JPEG, and PNG; vary quality for lossy formats | Best size chooses the smaller valid WebP/JPEG output or retains the original; explicit formats produce matching MIME/extension; PNG is lossless and ignores quality; size comparison correctly reports when an explicit format is larger |
 | Image Resizer | Set exact dimensions and toggle aspect-ratio lock | Output dimensions match requested values; invalid or excessive dimensions are rejected |
 | Image Converter | Convert among JPG, PNG, and WebP | Download MIME type and extension match; transparent PNG/WebP converted to JPEG has a white background |
-| Image Cropper | Crop an in-bounds rectangle, then try an out-of-bounds rectangle | Output has exact crop dimensions; invalid crop is rejected with a useful message |
+| Image Cropper | Select Free, Square, and Circle; drag the image, change zoom, reset, and crop | Image can be repositioned without exposing empty crop-frame areas; zoom and reset work; Free produces a rectangular crop, Square produces equal dimensions, and Circle produces a square PNG with transparent corners |
 | Image to Base64 | Encode a sample, copy, and download text | Data URL prefix matches source MIME; decoding the Base64 payload reproduces original bytes |
 | Color Picker | Sample known pixels, copy HEX and RGB, then select another image | Values match sampled pixels; both copy actions work; previous values clear on new selection |
 
