@@ -378,10 +378,10 @@ test('cropper supports keyboard repositioning with fine adjustment', async ({ pa
   await stage.press('ArrowRight');
   const afterArrow = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.left));
   expect(afterArrow).toBeGreaterThan(before);
+  const beforeFineAdjust = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.top));
   await stage.press('Shift+ArrowDown');
   const afterFineAdjust = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.top));
-  const beforeFineAdjust = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.top));
-  expect(afterFineAdjust).toBeGreaterThan(beforeFineAdjust - 2);
+  expect(afterFineAdjust - beforeFineAdjust).toBeCloseTo(1, 0);
 });
 
 test('cropper exports circular crops as PNG with transparent corners', async ({ page }) => {
