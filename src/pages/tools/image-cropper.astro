@@ -4,141 +4,166 @@ import ToolPageHeader from '../../components/ToolPageHeader.astro';
 import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
-<MainLayout title="Image Cropper" description="Crop JPG, PNG and WebP images locally in your browser. Your images are never uploaded.">
-  <main class="page-main container">
-    <ToolPageHeader title="Image Cropper" description="Choose the exact crop area by setting its position and dimensions. Your image stays on your device." />
-    <section class="tool-panel" aria-label="Image cropper">
-      <FileDropzone />
-      <p id="source-info" role="status" aria-live="polite">Select an image to get started.</p>
-      <div id="crop-controls" hidden>
-        <img id="source-preview" alt="Original image" style="display:block;max-width:100%;max-height:320px;object-fit:contain;margin:16px auto;border-radius:10px" />
-        <div class="crop-grid">
-          <label for="crop-x">Left (X)<input id="crop-x" type="number" min="0" value="0" /></label>
-          <label for="crop-y">Top (Y)<input id="crop-y" type="number" min="0" value="0" /></label>
-          <label for="crop-width">Width (px)<input id="crop-width" type="number" min="1" /></label>
-          <label for="crop-height">Height (px)<input id="crop-height" type="number" min="1" /></label>
-        </div>
-        <label for="format" style="display:block;margin-top:18px">Output format</label>
-        <select id="format">
-          <option value="image/png">PNG</option>
-          <option value="image/jpeg">JPEG</option>
-          <option value="image/webp">WebP</option>
-        </select>
-        <p><small>JPEG fills transparent areas with white.</small></p>
-        <button id="crop" type="button" style="margin-top:16px">Crop image</button>
-      </div>
-      <p id="status" role="status" aria-live="polite"></p>
-      <div id="result" hidden>
-        <img id="preview" alt="Cropped image preview" style="display:block;max-width:100%;max-height:420px;margin:16px auto;border-radius:12px" />
-        <p id="details"></p>
-        <a id="download">Download cropped image</a>
-      </div>
-    </section>
+<MainLayout title="Image Cropper" description="Crop images visually with free, square and circular frames. Drag and zoom locally in your browser.">
+<main class="page-main container">
+<ToolPageHeader title="Image Cropper" description="Choose a shape, then drag and zoom your image to get the perfect crop. Everything stays on your device." />
+<section class="tool-panel" aria-label="Image cropper">
+<FileDropzone />
+<p id="source-info" role="status" aria-live="polite">Select an image to get started.</p>
+<div id="crop-controls" hidden>
+<div class="shape-controls" role="group" aria-label="Crop shape">
+<button type="button" class="shape-button is-active" data-shape="free" aria-pressed="true">Free</button>
+<button type="button" class="shape-button" data-shape="square" aria-pressed="false">Square</button>
+<button type="button" class="shape-button" data-shape="circle" aria-pressed="false">Circle</button>
+</div>
+<div id="crop-stage" class="crop-stage" aria-label="Drag the image to reposition it">
+<img id="source-preview" alt="Image being cropped" draggable="false" />
+<div id="crop-frame" class="crop-frame" aria-hidden="true"><span></span></div>
+<div class="stage-hint">Drag image to reposition</div>
+</div>
+<div class="zoom-control">
+<label for="zoom">Zoom <output id="zoom-value">1.0×</output></label>
+<div class="zoom-row"><button id="zoom-out" type="button" class="zoom-button" aria-label="Zoom out">−</button><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /><button id="zoom-in" type="button" class="zoom-button" aria-label="Zoom in">+</button></div>
+</div>
+<div class="crop-actions"><button id="reset" type="button" class="secondary-button">Reset image</button><button id="crop" type="button">Crop image</button></div>
+<label for="format" class="format-label">Output format</label>
+<select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select>
+<p id="format-note" class="format-note">PNG preserves transparency. Circle crops export as PNG with transparent corners.</p>
+<details class="advanced-controls"><summary>Precise crop coordinates</summary>
+<div class="crop-grid">
+<label for="crop-x">Left (X)<input id="crop-x" type="number" min="0" value="0" /></label>
+<label for="crop-y">Top (Y)<input id="crop-y" type="number" min="0" value="0" /></label>
+<label for="crop-width">Width (px)<input id="crop-width" type="number" min="1" /></label>
+<label for="crop-height">Height (px)<input id="crop-height" type="number" min="1" /></label>
+</div></details>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="result" hidden><img id="preview" alt="Cropped image preview" style="display:block;max-width:100%;max-height:420px;margin:16px auto;border-radius:12px" /><p id="details"></p><a id="download">Download cropped image</a></div>
+</section>
+<ToolContent {...{"intro":"Crop images visually without guessing pixel coordinates. Choose a free, square, or circular crop, then move and zoom the image until the subject is framed exactly as you want. Processing happens locally in your browser.","steps":["Choose a supported image.","Select Free, Square, or Circle for the crop frame.","Drag the image inside the frame to reposition it. Use the zoom slider or plus and minus buttons to adjust scale.","Choose an output format and select Crop image. Preview and download the result."],"useCases":["Creating square product photos and social media thumbnails.","Making circular profile pictures with transparent corners.","Removing unwanted edges and reframing photos."],"faqs":[{"question":"How do I move the crop area?","answer":"Drag the image inside the preview. The crop frame stays in place while the image moves underneath it."},{"question":"What is the difference between Square and Circle?","answer":"Both use a 1:1 crop. Square exports a square image; Circle clips the image to a circle and exports a PNG with transparent corners."},{"question":"Can I zoom in and out?","answer":"Yes. Use the zoom slider or the plus and minus buttons. The crop frame remains covered by the image."},{"question":"Does cropping upload my image?","answer":"No. The image is decoded and cropped locally in your browser."}],"related":[{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Change the cropped dimensions"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Make the result smaller"}]}} />
+</main>
+<style>
+[hidden]{display:none!important}
+.shape-controls{display:flex;gap:8px;margin:18px 0 14px}
+.tool-panel .shape-button{flex:1;min-height:40px;padding:8px 12px;border:1px solid #dce5de;background:#fff;color:#42544a}
+.tool-panel .shape-button.is-active{border-color:#187653;background:#eaf4ed;color:#10583d;box-shadow:inset 0 0 0 1px #187653}
+.crop-stage{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:12px;background-color:#202923;background-image:linear-gradient(45deg,#2b352e 25%,transparent 25%),linear-gradient(-45deg,#2b352e 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2b352e 75%),linear-gradient(-45deg,transparent 75%,#2b352e 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;touch-action:none;cursor:grab;user-select:none}
+.crop-stage.is-dragging{cursor:grabbing}
+#source-preview{position:absolute;max-width:none;max-height:none;pointer-events:none;user-select:none}
+.crop-frame{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.56),0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.crop-frame:before,.crop-frame:after,.crop-frame span:before,.crop-frame span:after{position:absolute;content:"";background:rgba(255,255,255,.48)}
+.crop-frame:before{left:33.333%;top:0;bottom:0;width:1px}.crop-frame:after{left:66.666%;top:0;bottom:0;width:1px}
+.crop-frame span:before{top:33.333%;left:0;right:0;height:1px}.crop-frame span:after{top:66.666%;left:0;right:0;height:1px}
+.crop-frame.is-circle{border-radius:50%}
+.crop-frame.is-circle:before,.crop-frame.is-circle:after,.crop-frame.is-circle span:before,.crop-frame.is-circle span:after{display:none}
+.stage-hint{position:absolute;z-index:3;bottom:9px;left:0;right:0;color:#fff;font-size:.72rem;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none;opacity:.8}
+.zoom-control{margin:18px 0}.zoom-control>label{display:flex;justify-content:space-between;align-items:center}.zoom-control output{color:#187653;font-weight:750;font-variant-numeric:tabular-nums}
+.zoom-row{display:flex;align-items:center;gap:12px;margin-top:7px}.zoom-row input{flex:1;min-width:0}
+.tool-panel .zoom-button{width:38px;min-width:38px;min-height:36px;padding:4px;font-size:1.2rem}
+.crop-actions{display:flex;gap:10px;margin:18px 0}.crop-actions #crop{flex:1}
+.tool-panel .secondary-button{border:1px solid #dce5de;background:#f5f8f5;color:#35463c}
+.format-label{display:block;margin-top:14px}.format-note{margin:8px 0;color:#6b7a70;font-size:.78rem;line-height:1.5}
+.advanced-controls{margin-top:18px;border-top:1px solid #e5ece7;padding-top:14px;color:#53645a;font-size:.82rem}.advanced-controls summary{cursor:pointer;font-weight:650}
+.crop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.crop-grid label{display:grid;gap:6px;font-size:.82rem}.crop-grid input{width:100%;min-width:0;padding:9px;border:1px solid #dce3dd;border-radius:8px}
+@media(max-width:480px){.crop-stage{aspect-ratio:4/3}.crop-actions{flex-direction:column-reverse}}
+</style>
+<script>
+import { cropImage } from '../../features/image/cropper';
+import { formatBytes, replaceObjectUrl } from '../../lib/image-export';
+import { validateImageFile } from '../../lib/file-validation';
+import { loadImage } from '../../lib/image-loader';
 
-    <ToolContent {...{"intro":"Crop an image by specifying the rectangle you want to keep. Enter the left and top coordinates plus the crop width and height; all values are measured in pixels from the image's top-left corner.","steps":["Choose a supported image and wait for its original dimensions to appear.","Set Left (X) and Top (Y) to position the crop rectangle, then enter its width and height.","Keep the rectangle inside the original image bounds, choose an output format, and crop the image.","Preview the cropped result and download it."],"useCases":["Removing distracting borders or empty space around a subject.","Preparing a consistent image area for product listings or profile photos.","Extracting one section of a screenshot or diagram."],"faqs":[{"question":"What do X and Y mean?","answer":"X is the horizontal distance from the left edge; Y is the vertical distance from the top edge. Both are measured in pixels."},{"question":"Why is my crop rejected?","answer":"The crop rectangle must have positive dimensions and fit entirely inside the original image. Check that X plus width and Y plus height do not exceed the source dimensions."},{"question":"Does cropping upload my image?","answer":"No. The image is decoded and cropped locally in your browser."}],"related":[{"href":"/tools/image-resizer/","label":"Image Resizer","description":"Change the cropped dimensions"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Make the result smaller"}]}} />
-  </main>
-  <style>
-    .crop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .crop-grid label { display:grid; gap:6px; font-size:.9rem; }
-    .crop-grid input { width:100%; min-width:0; padding:10px; border:1px solid #dce3dd; border-radius:8px; }
-    @media(max-width:480px) { .crop-grid { grid-template-columns:1fr; } }
-    [hidden] { display:none !important; }
-  </style>
-  <script>
-    import { cropImage } from '../../features/image/cropper';
-    import { formatBytes, replaceObjectUrl } from '../../lib/image-export';
-    import { validateImageFile } from '../../lib/file-validation';
-    import { loadImage } from '../../lib/image-loader';
+const fileInput=document.querySelector<HTMLInputElement>('#image-file');
+const controls=document.querySelector<HTMLElement>('#crop-controls');
+const image=document.querySelector<HTMLImageElement>('#source-preview');
+const sourceInfo=document.querySelector<HTMLElement>('#source-info');
+const stage=document.querySelector<HTMLElement>('#crop-stage');
+const frame=document.querySelector<HTMLElement>('#crop-frame');
+const zoom=document.querySelector<HTMLInputElement>('#zoom');
+const zoomValue=document.querySelector<HTMLOutputElement>('#zoom-value');
+const format=document.querySelector<HTMLSelectElement>('#format');
+const formatNote=document.querySelector<HTMLElement>('#format-note');
+const button=document.querySelector<HTMLButtonElement>('#crop');
+const status=document.querySelector<HTMLElement>('#status');
+const result=document.querySelector<HTMLElement>('#result');
+const preview=document.querySelector<HTMLImageElement>('#preview');
+const details=document.querySelector<HTMLElement>('#details');
+const download=document.querySelector<HTMLAnchorElement>('#download');
+const fields={x:document.querySelector<HTMLInputElement>('#crop-x'),y:document.querySelector<HTMLInputElement>('#crop-y'),width:document.querySelector<HTMLInputElement>('#crop-width'),height:document.querySelector<HTMLInputElement>('#crop-height')};
+let sourceUrl:string|null=null,outputUrl:string|null=null,sourceWidth=0,sourceHeight=0,left=0,top=0,displayWidth=0,displayHeight=0,baseScale=1;
+let rect={x:0,y:0,width:0,height:0},shape:'free'|'square'|'circle'='free';
+let drag:{id:number,x:number,y:number,left:number,top:number}|null=null,revision=0;
 
-    const fileInput = document.querySelector<HTMLInputElement>('#image-file');
-    const controls = document.querySelector<HTMLElement>('#crop-controls');
-    const sourcePreview = document.querySelector<HTMLImageElement>('#source-preview');
-    const sourceInfo = document.querySelector<HTMLElement>('#source-info');
-    const xInput = document.querySelector<HTMLInputElement>('#crop-x');
-    const yInput = document.querySelector<HTMLInputElement>('#crop-y');
-    const widthInput = document.querySelector<HTMLInputElement>('#crop-width');
-    const heightInput = document.querySelector<HTMLInputElement>('#crop-height');
-    const format = document.querySelector<HTMLSelectElement>('#format');
-    const button = document.querySelector<HTMLButtonElement>('#crop');
-    const status = document.querySelector<HTMLElement>('#status');
-    const result = document.querySelector<HTMLElement>('#result');
-    const preview = document.querySelector<HTMLImageElement>('#preview');
-    const details = document.querySelector<HTMLElement>('#details');
-    const download = document.querySelector<HTMLAnchorElement>('#download');
-    let sourceUrl: string | null = null;
-    let outputUrl: string | null = null;
-    let sourceWidth = 0;
-    let sourceHeight = 0;
-    let revision = 0;
-
-    fileInput?.addEventListener('change', async () => {
-      const currentRevision = ++revision;
-      result?.setAttribute('hidden', '');
-      controls?.setAttribute('hidden', '');
-      if (sourceUrl) { URL.revokeObjectURL(sourceUrl); sourceUrl = null; }
-      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
-      const file = fileInput.files?.[0];
-      if (!file) return;
-      const error = validateImageFile(file);
-      if (error) {
-        if (sourceInfo) sourceInfo.textContent = error;
-        fileInput.value = '';
-        return;
-      }
-      if (sourceInfo) sourceInfo.textContent = 'Reading image dimensions…';
-      try {
-        const loaded = await loadImage(file);
-        if (currentRevision !== revision) { loaded.bitmap.close(); return; }
-        sourceWidth = loaded.width;
-        sourceHeight = loaded.height;
-        loaded.bitmap.close();
-        sourceUrl = URL.createObjectURL(file);
-        if (sourcePreview) sourcePreview.src = sourceUrl;
-        if (widthInput) widthInput.value = String(sourceWidth);
-        if (heightInput) heightInput.value = String(sourceHeight);
-        if (sourceInfo) sourceInfo.textContent = `Image size: ${sourceWidth} × ${sourceHeight} px. Set the crop rectangle below.`;
-        controls?.removeAttribute('hidden');
-      } catch (error) {
-        if (currentRevision === revision && sourceInfo) sourceInfo.textContent = error instanceof Error ? error.message : 'Could not read this image.';
-      }
-    });
-
-    button?.addEventListener('click', async () => {
-      const file = fileInput?.files?.[0];
-      if (!file || !xInput || !yInput || !widthInput || !heightInput || !format) return;
-      const currentRevision = revision;
-      const x = Number(xInput.value);
-      const y = Number(yInput.value);
-      const width = Number(widthInput.value);
-      const height = Number(heightInput.value);
-      if (![x, y, width, height].every(Number.isSafeInteger) || x < 0 || y < 0 || width < 1 || height < 1 || x + width > sourceWidth || y + height > sourceHeight) {
-        if (status) status.textContent = `Enter a valid crop inside the image bounds (${sourceWidth} × ${sourceHeight} px).`;
-        return;
-      }
-      button.disabled = true;
-      result?.setAttribute('hidden', '');
-      if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
-      if (status) status.textContent = 'Cropping locally…';
-      try {
-        const output = await cropImage(file, { x, y, width, height, outputType: format.value as 'image/png' | 'image/jpeg' | 'image/webp' });
-        if (currentRevision !== revision) return;
-        outputUrl = replaceObjectUrl(outputUrl, output.blob);
-        const ext = output.outputType === 'image/jpeg' ? 'jpg' : output.outputType.split('/')[1];
-        if (preview) preview.src = outputUrl;
-        if (download) { download.href = outputUrl; download.download = `cropped-image.${ext}`; }
-        if (details) details.textContent = `${width} × ${height} px · ${ext.toUpperCase()} · ${formatBytes(output.blob.size)}`;
-        result?.removeAttribute('hidden');
-        if (status) status.textContent = 'Crop complete. Download your image below.';
-      } catch (error) {
-        if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not crop this image.';
-      } finally {
-        if (currentRevision === revision) button.disabled = false;
-      }
-    });
-
-    window.addEventListener('pagehide', () => {
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
-      if (outputUrl) URL.revokeObjectURL(outputUrl);
-    });
-  </script>
+function stageSize(){return{w:stage?.clientWidth??0,h:stage?.clientHeight??0}}
+function makeFrame(){
+ const s=stageSize();if(!s.w||!s.h)return;
+ if(shape==='free')rect={x:s.w*.1,y:s.h*.12,width:s.w*.8,height:s.h*.76};
+ else{const side=Math.min(s.w*.76,s.h*.78);rect={x:(s.w-side)/2,y:(s.h-side)/2,width:side,height:side}}
+ if(frame){frame.style.width=rect.width+'px';frame.style.height=rect.height+'px';frame.classList.toggle('is-circle',shape==='circle')}
+}
+function clamp(){left=Math.min(rect.x,Math.max(rect.x+rect.width-displayWidth,left));top=Math.min(rect.y,Math.max(rect.y+rect.height-displayHeight,top))}
+function render(){if(!image)return;clamp();image.style.left=left+'px';image.style.top=top+'px';image.style.width=displayWidth+'px';image.style.height=displayHeight+'px'}
+function setZoom(v:number){
+ if(!sourceWidth||!zoom)return;
+ const cx=left+displayWidth/2,cy=top+displayHeight/2,f=Math.max(1,Math.min(3,v));
+ displayWidth=sourceWidth*baseScale*f;displayHeight=sourceHeight*baseScale*f;left=cx-displayWidth/2;top=cy-displayHeight/2;
+ zoom.value=String(f);if(zoomValue)zoomValue.value=f.toFixed(1)+'×';render()
+}
+function initialize(reset=true){
+ makeFrame();baseScale=Math.max(rect.width/sourceWidth,rect.height/sourceHeight);
+ const f=reset?1:Number(zoom?.value??1),s=stageSize();
+ displayWidth=sourceWidth*baseScale*f;displayHeight=sourceHeight*baseScale*f;
+ left=(s.w-displayWidth)/2;top=(s.h-displayHeight)/2;
+ if(zoom&&reset)zoom.value='1';if(zoomValue&&reset)zoomValue.value='1.0×';render()
+}
+function coordinates(){
+ const scale=displayWidth/sourceWidth,x=Math.max(0,Math.round((rect.x-left)/scale)),y=Math.max(0,Math.round((rect.y-top)/scale));
+ const width=Math.min(sourceWidth-x,Math.round(rect.width/scale)),height=Math.min(sourceHeight-y,Math.round(rect.height/scale));
+ if(fields.x)fields.x.value=String(x);if(fields.y)fields.y.value=String(y);if(fields.width)fields.width.value=String(Math.max(1,width));if(fields.height)fields.height.value=String(Math.max(1,height));
+ return{x,y,width,height}
+}
+function chooseShape(next:'free'|'square'|'circle'){
+ shape=next;document.querySelectorAll<HTMLButtonElement>('[data-shape]').forEach(b=>{const active=b.dataset.shape===next;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))});
+ if(format){format.disabled=next==='circle';if(next==='circle')format.value='image/png'}
+ if(formatNote)formatNote.textContent=next==='circle'?'Circle crops export as PNG with transparent corners.':'PNG preserves transparency. JPEG fills transparent areas with white.';
+ initialize(false);coordinates();result?.setAttribute('hidden','')
+}
+fileInput?.addEventListener('change',async()=>{
+ const rev=++revision;result?.setAttribute('hidden','');controls?.setAttribute('hidden','');
+ if(sourceUrl){URL.revokeObjectURL(sourceUrl);sourceUrl=null}if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}
+ const file=fileInput.files?.[0];if(!file)return;const error=validateImageFile(file);
+ if(error){if(sourceInfo)sourceInfo.textContent=error;fileInput.value='';return}
+ if(sourceInfo)sourceInfo.textContent='Reading image dimensions…';
+ try{
+  const loaded=await loadImage(file);if(rev!==revision){loaded.bitmap.close();return}
+  sourceWidth=loaded.width;sourceHeight=loaded.height;loaded.bitmap.close();sourceUrl=URL.createObjectURL(file);
+  if(image){image.onload=()=>{if(rev===revision){chooseShape('free');initialize(true);coordinates()}};image.src=sourceUrl}
+  if(sourceInfo)sourceInfo.textContent='Image size: '+sourceWidth+' × '+sourceHeight+' px. Drag to reposition and zoom.';
+  controls?.removeAttribute('hidden')
+ }catch(e){if(rev===revision&&sourceInfo)sourceInfo.textContent=e instanceof Error?e.message:'Could not read this image.'}
+});
+document.querySelectorAll<HTMLButtonElement>('[data-shape]').forEach(b=>b.addEventListener('click',()=>{if(sourceWidth)chooseShape(b.dataset.shape as 'free'|'square'|'circle')}));
+zoom?.addEventListener('input',()=>{setZoom(Number(zoom.value));coordinates();result?.setAttribute('hidden','')});
+document.querySelector('#zoom-out')?.addEventListener('click',()=>{if(zoom){zoom.value=String(Math.max(1,Number(zoom.value)-.15));setZoom(Number(zoom.value));coordinates()}});
+document.querySelector('#zoom-in')?.addEventListener('click',()=>{if(zoom){zoom.value=String(Math.min(3,Number(zoom.value)+.15));setZoom(Number(zoom.value));coordinates()}});
+document.querySelector('#reset')?.addEventListener('click',()=>{initialize(true);coordinates();result?.setAttribute('hidden','');if(status)status.textContent='Image position and zoom reset.'});
+stage?.addEventListener('pointerdown',e=>{if(!sourceWidth)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left,top};stage.setPointerCapture(e.pointerId);stage.classList.add('is-dragging')});
+stage?.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;left=drag.left+e.clientX-drag.x;top=drag.top+e.clientY-drag.y;render();coordinates();result?.setAttribute('hidden','')});
+const endDrag=(e:PointerEvent)=>{if(drag?.id===e.pointerId)drag=null;stage?.classList.remove('is-dragging')};
+stage?.addEventListener('pointerup',endDrag);stage?.addEventListener('pointercancel',endDrag);
+button?.addEventListener('click',async()=>{
+ const file=fileInput?.files?.[0];if(!file||!format)return;const rev=revision,crop=coordinates();
+ if(crop.width<1||crop.height<1){if(status)status.textContent='The selected crop area is too small. Adjust the image and try again.';return}
+ button.disabled=true;result?.setAttribute('hidden','');if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}if(status)status.textContent='Cropping locally…';
+ try{
+  const output=await cropImage(file,{...crop,outputType:(shape==='circle'?'image/png':format.value) as 'image/png'|'image/jpeg'|'image/webp',shape:shape==='circle'?'circle':'rectangle'});
+  if(rev!==revision)return;outputUrl=replaceObjectUrl(outputUrl,output.blob);const ext=output.outputType==='image/jpeg'?'jpg':output.outputType.split('/')[1];
+  if(preview)preview.src=outputUrl;if(download){download.href=outputUrl;download.download='cropped-image.'+ext}
+  if(details)details.textContent=output.width+' × '+output.height+' px · '+shape+' · '+ext.toUpperCase()+' · '+formatBytes(output.blob.size);
+  result?.removeAttribute('hidden');if(status)status.textContent='Crop complete. Preview and download your image below.'
+ }catch(e){if(rev===revision&&status)status.textContent=e instanceof Error?e.message:'Could not crop this image.'}
+ finally{if(rev===revision)button.disabled=false}
+});
+window.addEventListener('pagehide',()=>{if(sourceUrl)URL.revokeObjectURL(sourceUrl);if(outputUrl)URL.revokeObjectURL(outputUrl)});
+</script>
 </MainLayout>
