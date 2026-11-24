@@ -53,6 +53,11 @@
 - [ ] Verify file selection, image processing, clipboard behavior, and Blob downloads on physical iPhone Safari and Android Chrome devices; device emulation is not a substitute for real-device validation.
 - [ ] Run a live production smoke test for all six tools and verify reserved ad slots on mobile and desktop.
 
+- [ ] Prepare Monetag publisher account and submit the production site for review only after the live production smoke test and legal review are complete.
+- [ ] Verify the site using the provider-issued root file or meta tag; do not commit provider credentials or zone IDs.
+- [ ] Review available ad formats and test only non-interruptive placements first; keep OnClick/Popunder, forced push prompts, and SmartLink redirects disabled.
+- [ ] Update Privacy Policy and ad disclosure with the actual provider behavior and data collection before loading any ad script.
+
 ## P5 — Release
 
 - [x] Configure Cloudflare Pages Direct Upload deployment through GitHub Actions.

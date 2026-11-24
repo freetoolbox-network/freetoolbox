@@ -28,6 +28,7 @@
 - Keep a dated record of production smoke checks and real-device coverage.
 - Do not add analytics or monitoring scripts without choosing a provider, documenting collected data, reviewing privacy impact, and updating the Privacy Policy before activation.
 - Do not enable Monetag until provider approval, placement review, policy updates, and live-device checks are complete.
+- Follow `docs/operations/monetag-readiness.md` for the provider verification, ad-format selection, privacy, and rollout gates.
 
 ## Incident handling
 
