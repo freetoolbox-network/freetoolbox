@@ -27,7 +27,7 @@
 
 ## P3 — Additional tools
 
-- [x] Image Cropper: crop coordinates and dimensions, local processing, preview, and download.
+- [x] Image Cropper: visual free/square/circle crop frames, drag-to-reposition, zoom, local processing, preview, and download.
 - [x] Image to Base64: encode locally, copy result, and download as a text file.
 - [x] Color Picker: sample pixels and copy both HEX and RGB values from a locally loaded image; reset sampled values when a new image is selected.
 
@@ -40,7 +40,7 @@
 - [x] Verify oversized PNG headers are rejected before browser bitmap decoding in Chromium E2E.
 - [x] Cover JPEG SOF and WebP VP8X, VP8, and VP8L dimension-header parsing with unit tests.
 - [x] Add and pass Playwright browser-level tests for compressor, resizer, converter, cropper, Base64, and color picker workflows.
-- [x] Verify actual output pixels, alpha handling, exact resized/cropped dimensions, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E.
+- [x] Verify actual output pixels, alpha handling, exact resized dimensions, square/circular crop output and transparent circular corners, drag/zoom crop interaction, Base64 byte-for-byte fidelity, and scaled-preview color sampling in Chromium E2E.
 - [x] Add canonical URLs, Open Graph and Twitter metadata, WebSite structured data, favicon metadata, static sitemap, and robots.txt.
 - [x] Verify unique page titles, canonical URLs, metadata, and structured data across all public routes.
 - [x] Add a custom 404 page with clear recovery links and automated SEO/robots/sitemap checks.

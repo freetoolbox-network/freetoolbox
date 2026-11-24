@@ -339,38 +339,59 @@ test('converter preserves PNG alpha and fills transparent JPEG pixels with white
   expect(jpeg.pixel.slice(0, 3).every(channel => channel >= 245)).toBe(true);
 });
 
-test('cropper returns the selected source pixel and rejects rectangles outside source bounds', async ({ page }) => {
+test('cropper supports drag repositioning, zoom and square output', async ({ page }) => {
   await page.goto('/tools/image-cropper/');
-  await uploadPng(page);
+  await uploadAlphaPng(page);
   await expect(page.locator('#crop-controls')).toBeVisible();
-  await page.locator('#crop-x').fill('1');
-  await page.locator('#crop-y').fill('0');
-  await page.locator('#crop-width').fill('1');
-  await page.locator('#crop-height').fill('1');
+  await page.getByRole('button', { name: 'Square' }).click();
+  await page.locator('#zoom').fill('1.4');
+  const stage = page.locator('#crop-stage');
+  const bounds = await stage.boundingBox();
+  if (!bounds) throw new Error('Crop stage is not visible');
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2 + 18, bounds.y + bounds.height / 2 + 12);
+  await page.mouse.up();
   await page.getByRole('button', { name: 'Crop image' }).click();
   await expect(page.locator('#status')).toContainText('Crop complete', { timeout: 15_000 });
-  let href = await page.locator('#download').getAttribute('href');
-  const cropped = await page.evaluate(async (url) => {
+  const href = await page.locator('#download').getAttribute('href');
+  const output = await page.evaluate(async url => {
+    const blob = await (await fetch(url!)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const result = { type: blob.type, width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return result;
+  }, href);
+  expect(output.type).toBe('image/png');
+  expect(output.width).toBe(output.height);
+});
+
+test('cropper exports circular crops as PNG with transparent corners', async ({ page }) => {
+  await page.goto('/tools/image-cropper/');
+  await uploadAlphaPng(page);
+  await page.getByRole('button', { name: 'Circle' }).click();
+  await expect(page.locator('#format')).toHaveValue('image/png');
+  await expect(page.locator('#format')).toBeDisabled();
+  await page.getByRole('button', { name: 'Crop image' }).click();
+  await expect(page.locator('#status')).toContainText('Crop complete', { timeout: 15_000 });
+  const href = await page.locator('#download').getAttribute('href');
+  const output = await page.evaluate(async url => {
     const blob = await (await fetch(url!)).blob();
     const bitmap = await createImageBitmap(blob);
     const canvas = document.createElement('canvas');
     canvas.width = bitmap.width; canvas.height = bitmap.height;
     const context = canvas.getContext('2d')!;
     context.drawImage(bitmap, 0, 0);
-    const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
-    const result = { type: blob.type, width: bitmap.width, height: bitmap.height, pixel };
+    const cornerAlpha = context.getImageData(0, 0, 1, 1).data[3];
+    const centerAlpha = context.getImageData(Math.floor(bitmap.width / 2), Math.floor(bitmap.height / 2), 1, 1).data[3];
+    const result = { type: blob.type, width: bitmap.width, height: bitmap.height, cornerAlpha, centerAlpha };
     bitmap.close();
     return result;
   }, href);
-  expect(cropped).toEqual({ type: 'image/png', width: 1, height: 1, pixel: [0, 255, 0, 255] });
-
-  await page.locator('#crop-x').fill('2');
-  await page.locator('#crop-y').fill('0');
-  await page.locator('#crop-width').fill('1');
-  await page.locator('#crop-height').fill('1');
-  await page.getByRole('button', { name: 'Crop image' }).click();
-  await expect(page.locator('#status')).toContainText('valid crop inside the image bounds');
-  await expect(page.locator('#result')).toBeVisible();
+  expect(output.type).toBe('image/png');
+  expect(output.width).toBe(output.height);
+  expect(output.cornerAlpha).toBe(0);
+  expect(output.centerAlpha).toBe(255);
 });
 
 test('Base64 output decodes byte-for-byte to the original image file', async ({ page }) => {
