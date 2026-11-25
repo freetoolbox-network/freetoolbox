@@ -13,6 +13,8 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
+.skip-link { position: absolute; z-index: 10; top: 10px; left: 10px; padding: 11px 15px; border-radius: 8px; background: #10583d; color: #fff; font-size: .9rem; font-weight: 750; text-decoration: none; transform: translateY(calc(-100% - 16px)); }
+.skip-link:focus { transform: translateY(0); }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; max-width: 100%; }
 input[type="file"] { display: block; width: 100%; }
