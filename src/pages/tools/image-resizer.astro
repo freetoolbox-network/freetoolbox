@@ -5,7 +5,7 @@ import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Resizer" description="Resize JPG, PNG and WebP images to exact pixel dimensions in your browser.">
-  <main class="page-main container">
+  <main id="main-content" tabindex="-1" class="page-main container">
     <ToolPageHeader title="Image Resizer" description="Set exact dimensions and keep your image processing private on your device." />
     <section class="tool-panel" aria-label="Image resizer">
       <FileDropzone />

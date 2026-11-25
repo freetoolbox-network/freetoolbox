@@ -5,7 +5,7 @@ import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Compressor" description="Compress JPG, PNG and WebP images locally in your browser. Your images are not uploaded.">
-  <main class="page-main container">
+  <main id="main-content" tabindex="-1" class="page-main container">
     <ToolPageHeader title="Image Compressor" description="Reduce image file size while keeping visual quality high. Files stay on your device." />
     <section class="tool-panel" aria-label="Image compressor">
       <FileDropzone />

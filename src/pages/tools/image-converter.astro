@@ -5,7 +5,7 @@ import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Converter" description="Convert JPG, PNG and WebP images in your browser. Your files are never uploaded.">
-  <main class="page-main container">
+  <main id="main-content" tabindex="-1" class="page-main container">
     <ToolPageHeader title="Image Converter" description="Convert between JPG, PNG and WebP without uploading your files." />
     <section class="tool-panel" aria-label="Image converter">
       <FileDropzone />

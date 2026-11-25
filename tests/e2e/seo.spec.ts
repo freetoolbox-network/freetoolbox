@@ -83,3 +83,26 @@ test('terms page publishes the working support contact and does not show the old
   await expect(page.getByRole('link', { name: 'woainixinghunbuxiu@gmail.com' })).toHaveAttribute('href', 'mailto:woainixinghunbuxiu@gmail.com');
   await expect(page.getByText(/support contact has not yet been published/i)).toHaveCount(0);
 });
+
+
+test('every public page provides a keyboard skip link to its main content', async ({ page }) => {
+  const routes = [
+    '/', '/about/', '/privacy-policy/', '/terms/', '/contact/',
+    '/tools/image-compressor/', '/tools/image-resizer/', '/tools/image-converter/',
+    '/tools/image-cropper/', '/tools/image-to-base64/', '/tools/color-picker/',
+  ];
+
+  for (const route of routes) {
+    await page.goto(route);
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skipLink).toHaveAttribute('href', '#main-content');
+    await expect(page.locator('#main-content')).toHaveAttribute('tabindex', '-1');
+  }
+
+  await page.goto('/tools/image-cropper/');
+  await page.keyboard.press('Tab');
+  const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
+});

@@ -5,7 +5,7 @@ import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image to Base64" description="Convert JPG, PNG and WebP images to Base64 data URLs locally in your browser.">
-  <main class="page-main container">
+  <main id="main-content" tabindex="-1" class="page-main container">
     <ToolPageHeader title="Image to Base64" description="Convert an image into a Base64 data URL for HTML, CSS, or development use. Nothing is uploaded." />
     <section class="tool-panel" aria-label="Image to Base64 converter">
       <FileDropzone />

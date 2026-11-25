@@ -5,7 +5,7 @@ import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Color Picker" description="Pick exact HEX and RGB colors from any JPG, PNG or WebP image locally in your browser.">
-  <main class="page-main container">
+  <main id="main-content" tabindex="-1" class="page-main container">
     <ToolPageHeader title="Image Color Picker" description="Click anywhere on your image to sample a pixel and get its HEX and RGB color values." />
     <section class="tool-panel" aria-label="Image color picker">
       <FileDropzone />

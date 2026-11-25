@@ -5,7 +5,7 @@ import FileDropzone from '../../components/FileDropzone.astro';
 import ToolContent from '../../components/ToolContent.astro';
 ---
 <MainLayout title="Image Cropper" description="Crop images visually with free, square and circular frames. Drag and zoom locally in your browser.">
-<main class="page-main container">
+<main id="main-content" tabindex="-1" class="page-main container">
 <ToolPageHeader title="Image Cropper" description="Choose a shape, then drag and zoom your image to get the perfect crop. Everything stays on your device." />
 <section class="tool-panel" aria-label="Image cropper">
 <FileDropzone />
