@@ -45,7 +45,7 @@
 - [x] Verify unique page titles, canonical URLs, metadata, and structured data across all public routes.
 - [x] Add a custom 404 page with clear recovery links and automated SEO/robots/sitemap checks.
 - [x] Verify keyboard access for Color Picker, narrow 320px layout for all six tools, upload error handling, and drag-and-drop upload in Chromium E2E tests.
-- [ ] Add a site-wide keyboard skip link to the main content and verify it across all public routes.
+- [x] Add a site-wide keyboard skip link to the main content and verify it across all public routes.
 - [x] Verify all six tool panels and homepage ad placements at additional mobile, tablet, and desktop viewport widths in Chromium E2E.
 - [x] Verify stale image-processing failures cannot overwrite newer results, and Canvas export failures produce a visible error without exposing a stale download.
 - [x] Add dedicated Playwright WebKit compatibility coverage for image decode, Canvas export, image download, Base64 byte fidelity, and color sampling.

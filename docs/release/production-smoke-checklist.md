@@ -5,8 +5,8 @@
 This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
 
 - Production URL: https://freetoolbox-1lw.pages.dev
-- Latest verified production code commit: `14b77d87e6d7ce1c440f5002561eeda1da8c5dd0`
-- Corresponding successful GitHub Actions run: [45509974710](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45509974710) (validation and Cloudflare Pages deployment both succeeded)
+- Latest verified production code commit: `5ad138b11b3208963de154f1b45a6a4c986565c6`
+- Corresponding successful GitHub Actions run: [45514696174](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45514696174) (validation, Playwright E2E, and Cloudflare Pages deployment all succeeded)
 - Execution status: **Not yet run as a live production smoke test**
 - For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
@@ -19,7 +19,7 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
 - [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
-- [ ] Confirm the deployed release matches commit `14b77d87e6d7ce1c440f5002561eeda1da8c5dd0` before recording results; update this line after each later release.
+- [ ] Confirm the deployed release matches commit `5ad138b11b3208963de154f1b45a6a4c986565c6` before recording results; update this line after each later release.
 
 ## Six-tool functional checks
 
@@ -38,6 +38,7 @@ For every tool, use a valid JPG, PNG, and WebP sample where applicable. Also tes
 
 - [ ] Open every tool from the homepage and return using the tool's own return link.
 - [ ] Verify browser Back and homepage navigation.
+- [ ] Verify the site-wide "Skip to main content" link is the first keyboard stop, becomes visible on focus, and moves focus to the main content on every public route.
 - [ ] Verify empty state, invalid file, processing error, and repeated file selection.
 - [ ] Confirm image processing does not send image bytes to a FreeToolBox application endpoint (inspect browser Network panel).
 - [ ] Confirm previews and downloads work after repeated processing without stale results.
