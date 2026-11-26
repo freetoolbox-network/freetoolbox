@@ -64,7 +64,8 @@
 - [x] Configure Cloudflare Pages Direct Upload deployment through GitHub Actions.
 - [x] Complete first production deployment and verify the assigned Pages hostname.
 - [x] Attach `tryfreetoolbox.com` and `www.tryfreetoolbox.com` as Cloudflare Pages custom domains (owner-confirmed Active, 2026-11-26).
-- [x] Set `tryfreetoolbox.com` as the canonical Astro/SEO origin and permanently redirect `www` to the apex domain.
+- [x] Set `tryfreetoolbox.com` as the canonical Astro/SEO origin.
+- [ ] Configure the `www` to apex 301 redirect using Cloudflare Bulk Redirects; Pages `_redirects` does not support hostname-based matching.
 - [ ] Run live production checks for apex HTTPS, www-to-apex 301 redirect, canonical metadata, robots.txt, and sitemap on the custom domain.
 - [x] Align canonical URLs, robots.txt, and sitemap with the assigned production hostname.
 

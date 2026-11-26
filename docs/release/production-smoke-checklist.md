@@ -5,10 +5,11 @@
 This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
 
 - Production URL: https://tryfreetoolbox.com
-- Secondary Pages hostname: https://tryfreetoolbox.com
-- Custom domains `tryfreetoolbox.com` and `www.tryfreetoolbox.com` were reported Active in Cloudflare by the site owner on 2026-11-26; live HTTPS, redirect, and content smoke checks remain **not yet run**.
-- Latest verified production code commit: `5ad138b11b3208963de154f1b45a6a4c986565c6`
-- Corresponding successful GitHub Actions run: [45514696174](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45514696174) (validation, Playwright E2E, and Cloudflare Pages deployment all succeeded)
+- Cloudflare Pages fallback hostname: https://freetoolbox-1lw.pages.dev
+- Custom domains `tryfreetoolbox.com` and `www.tryfreetoolbox.com` were reported Active in Cloudflare by the site owner on 2026-11-26.
+- Cloudflare Pages `_redirects` cannot match the request hostname. The `www` to apex redirect must be configured as a Cloudflare Bulk Redirect (not in the Pages `_redirects` file); live HTTPS, redirect, and content smoke checks remain **not yet run**.
+- Latest verified production code commit: `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847`
+- Corresponding successful GitHub Actions run: [45816043966](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45816043966) (validation, Playwright E2E, and Cloudflare Pages deployment all succeeded)
 - Execution status: **Not yet run as a live production smoke test**
 - For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
@@ -21,7 +22,8 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
 - [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
-- [ ] Confirm the deployed release matches commit `5ad138b11b3208963de154f1b45a6a4c986565c6` before recording results; update this line after each later release.
+- [ ] Confirm the deployed release matches commit `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847` before recording results; update this line after each later release.
+- [ ] Configure a Cloudflare Bulk Redirect from `www.tryfreetoolbox.com/*` to `https://tryfreetoolbox.com/$1` with status 301, preserve query string, subpath matching, and path suffix; verify the redirect chain.
 
 ## Six-tool functional checks
 
