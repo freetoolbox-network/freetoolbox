@@ -134,6 +134,28 @@ test('resizer shows the original image immediately after upload and keeps it bes
   await expect(page.locator('#download')).toHaveAttribute('href', /^blob:/);
 });
 
+test('resizer preserves the exact original bytes when dimensions and format are unchanged', async ({ page }) => {
+  await page.goto('/tools/image-resizer/');
+  const source = makePng();
+  await page.locator('#image-file').setInputFiles({
+    name: 'optimized-source.png',
+    mimeType: 'image/png',
+    buffer: source,
+  });
+  await expect(page.locator('#dimensions')).toBeVisible();
+  await expect(page.locator('#width')).toHaveValue('2');
+  await expect(page.locator('#height')).toHaveValue('2');
+  await page.getByRole('button', { name: 'Resize image' }).click();
+  await expect(page.locator('#status')).toContainText('Resize complete', { timeout: 15_000 });
+  const href = await page.locator('#download').getAttribute('href');
+  const output = await page.evaluate(async url => {
+    const blob = await (await fetch(url!)).blob();
+    return { type: blob.type, size: blob.size };
+  }, href);
+  expect(output).toEqual({ type: 'image/png', size: source.length });
+  await expect(page.locator('#details')).toContainText('same size as original');
+});
+
 test('resizer changes dimensions and creates a downloadable image', async ({ page }) => {
   await page.goto('/tools/image-resizer/');
   await uploadPng(page);
