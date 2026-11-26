@@ -7,23 +7,36 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - Production URL: https://tryfreetoolbox.com
 - Cloudflare Pages fallback hostname: https://freetoolbox-1lw.pages.dev
 - Custom domains `tryfreetoolbox.com` and `www.tryfreetoolbox.com` were reported Active in Cloudflare by the site owner on 2026-11-26.
-- Cloudflare Pages `_redirects` cannot match the request hostname. The `www` to apex redirect must be configured as a Cloudflare Bulk Redirect (not in the Pages `_redirects` file); live HTTPS, redirect, and content smoke checks remain **not yet run**.
-- Latest verified production code commit: `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847`
-- Corresponding successful GitHub Actions run: [45816043966](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45816043966) (validation, Playwright E2E, and Cloudflare Pages deployment all succeeded)
-- Execution status: **Not yet run as a live production smoke test**
+- Cloudflare Pages `_redirects` cannot match the request hostname. The `www` to apex redirect is configured with a Cloudflare Single Redirect rule (`www-to-apex-301`), not in the Pages `_redirects` file.
+- Live external verification on 2026-11-26: apex homepage served over HTTPS; `www` homepage resolved to the apex URL; a nested cropper URL retained both its path and `?from=www` query string; homepage and cropper canonical URLs point to the apex; `robots.txt` and the 11-URL sitemap were served with the apex sitemap URL.
+- Latest verified production commit: `def1a74da4597f65c3cdf7e957f8824789b146c3` (application code is unchanged from `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847`; this follow-up updates release documentation)
+- Corresponding successful GitHub Actions run: [45818023662](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45818023662) (type checks, unit tests, build, Playwright E2E, and Cloudflare Pages deployment all succeeded)
+- Execution status: **Partial live smoke passed** for HTTPS, www-to-apex destination, path/query preservation, canonical metadata, robots.txt, and sitemap. Six-tool production workflows, browser console/network inspection, privacy/contact page checks, and physical-device tests remain outstanding.
 - For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
 
 ## Before testing
 
-- [ ] Open the GitHub Actions deployment run for the intended release and confirm its conclusion is successful.
-- [ ] Confirm the run's `head_sha` is the commit intended for production.
-- [ ] Open the production site over HTTPS on a clean browser session.
+- [x] Open the GitHub Actions deployment run for the intended release and confirm its conclusion is successful (run `45818023662`, head `def1a74`).
+- [x] Confirm the run's `head_sha` is the commit intended for production.
+- [x] Confirm the production homepage is served over HTTPS.
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
 - [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
 - [ ] Confirm the deployed release matches commit `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847` before recording results; update this line after each later release.
-- [ ] Configure a Cloudflare Bulk Redirect from `www.tryfreetoolbox.com/*` to `https://tryfreetoolbox.com/$1` with status 301, preserve query string, subpath matching, and path suffix; verify the redirect chain.
+- [x] Configure the Cloudflare Single Redirect `www-to-apex-301`: wildcard source `https://www.tryfreetoolbox.com/*`, target `https://tryfreetoolbox.com/${1}`, status 301, and Preserve query string enabled.
+- [x] Verify `www` homepage redirects to the apex and a nested cropper URL preserves its path and query string.
+
+## Verified live checks (2026-11-26)
+
+- [x] `https://tryfreetoolbox.com/` loads over HTTPS and exposes the expected FreeToolBox homepage and six-tool directory.
+- [x] `https://www.tryfreetoolbox.com/` resolves to `https://tryfreetoolbox.com/`.
+- [x] `https://www.tryfreetoolbox.com/tools/image-cropper/?from=www` resolves to `https://tryfreetoolbox.com/tools/image-cropper/?from=www`; both path and query are retained.
+- [x] Homepage and cropper page canonical metadata use the apex hostname.
+- [x] `robots.txt` is served and points to `https://tryfreetoolbox.com/sitemap.xml`.
+- [x] `sitemap.xml` is served and lists 11 URLs on the apex hostname.
+
+These checks were performed through an external page fetch. They do not establish physical-device compatibility, browser console cleanliness, or successful interactive processing of every tool.
 
 ## Six-tool functional checks
 
