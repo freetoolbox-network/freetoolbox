@@ -5,10 +5,13 @@ import { cropImage } from '../src/features/image/cropper';
 import { resizeImage } from '../src/features/image/resizer';
 import { sampleImagePixel } from '../src/features/image/color-picker';
 import { imageToDataUrl } from '../src/features/image/base64';
-import { loadImage } from '../src/lib/image-loader';
+import { loadImage, readImageDimensions } from '../src/lib/image-loader';
 import { canvasToBlob } from '../src/lib/image-export';
 
-vi.mock('../src/lib/image-loader', () => ({ loadImage: vi.fn() }));
+vi.mock('../src/lib/image-loader', () => ({
+  loadImage: vi.fn(),
+  readImageDimensions: vi.fn(),
+}));
 vi.mock('../src/lib/image-export', () => ({ canvasToBlob: vi.fn() }));
 
 const bitmapClose = vi.fn();
@@ -29,6 +32,7 @@ function resetCanvasMocks() {
   canvas.width = 0;
   canvas.height = 0;
   vi.mocked(loadImage).mockReset().mockResolvedValue({ bitmap, width: 20, height: 10 });
+  vi.mocked(readImageDimensions).mockReset().mockResolvedValue({ width: 20, height: 10 });
   vi.mocked(canvasToBlob).mockReset().mockResolvedValue(blob);
   vi.stubGlobal('document', { createElement: vi.fn(() => canvas) });
 }
@@ -142,6 +146,24 @@ describe('image feature processing boundaries', () => {
     await expect(resizeImage(new File(['image'], 'photo.png', { type: 'image/png' }), 40_000, 1_001))
       .rejects.toThrow('40 megapixels');
     expect(loadImage).not.toHaveBeenCalled();
+  });
+
+  it('returns the exact original PNG bytes without decoding or Canvas when dimensions and format are unchanged', async () => {
+    resetCanvasMocks();
+    const sourceBytes = new Uint8Array(24);
+    sourceBytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    sourceBytes.set([0x49, 0x48, 0x44, 0x52], 12);
+    new DataView(sourceBytes.buffer).setUint32(16, 20);
+    new DataView(sourceBytes.buffer).setUint32(20, 10);
+    const file = new File([sourceBytes], 'optimized.png', { type: 'image/png' });
+    const result = await resizeImage(file, 20, 10, 'image/png');
+    expect(result.blob).toBe(file);
+    expect(result.blob.size).toBe(file.size);
+    expect(result.outputType).toBe('image/png');
+    expect(readImageDimensions).toHaveBeenCalledWith(file);
+    expect(loadImage).not.toHaveBeenCalled();
+    expect(canvasToBlob).not.toHaveBeenCalled();
+    expect(bitmapClose).not.toHaveBeenCalled();
   });
 
   it('resizes to exact output dimensions and closes resources', async () => {
