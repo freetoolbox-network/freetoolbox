@@ -1,4 +1,4 @@
-import { loadImage } from '../../lib/image-loader';
+import { loadImage, readImageDimensions } from '../../lib/image-loader';
 import { canvasToBlob, type RasterOutputType } from '../../lib/image-export';
 
 export interface ResizeResult {
@@ -24,15 +24,19 @@ export async function resizeImage(
     throw new Error('The requested output is too large. Choose dimensions below 40 megapixels.');
   }
 
-  const { bitmap } = await loadImage(file);
-  try {
-    // A no-op resize must not decode and re-encode the source through Canvas.
-    // Canvas can expand optimized/indexed PNGs dramatically even when dimensions
-    // are unchanged, so preserve the original bytes whenever nothing changes.
-    if (width === bitmap.width && height === bitmap.height && outputType === file.type) {
+  // Check the encoded file metadata before decoding. This preserves optimized,
+  // indexed and palette PNG bytes when the requested operation changes nothing.
+  if (outputType === file.type) {
+    const sourceDimensions = await readImageDimensions(file);
+    if (sourceDimensions
+      && width === sourceDimensions.width
+      && height === sourceDimensions.height) {
       return { blob: file, width, height, outputType };
     }
+  }
 
+  const { bitmap } = await loadImage(file);
+  try {
     const canvas = document.createElement('canvas');
     try {
       canvas.width = width;
