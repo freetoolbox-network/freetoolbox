@@ -4,7 +4,9 @@
 
 This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
 
-- Production URL: https://freetoolbox-1lw.pages.dev
+- Production URL: https://tryfreetoolbox.com
+- Secondary Pages hostname: https://tryfreetoolbox.com
+- Custom domains `tryfreetoolbox.com` and `www.tryfreetoolbox.com` were reported Active in Cloudflare by the site owner on 2026-11-26; live HTTPS, redirect, and content smoke checks remain **not yet run**.
 - Latest verified production code commit: `5ad138b11b3208963de154f1b45a6a4c986565c6`
 - Corresponding successful GitHub Actions run: [45514696174](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45514696174) (validation, Playwright E2E, and Cloudflare Pages deployment all succeeded)
 - Execution status: **Not yet run as a live production smoke test**

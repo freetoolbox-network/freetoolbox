@@ -1,8 +1,10 @@
 # Monetag Readiness and Activation Gate
 
 **Status:** Preparation only. No Monetag account, site verification, ad zone, or ad script has been configured.
-**Site:** https://freetoolbox-1lw.pages.dev
-**Last reviewed:** 2026-11-24
+**Site:** https://tryfreetoolbox.com
+**Pages fallback hostname:** https://freetoolbox-1lw.pages.dev
+**Custom domains:** `tryfreetoolbox.com` and `www.tryfreetoolbox.com` reported Active by the site owner on 2026-11-26. Live HTTPS/redirect smoke test is still pending.
+**Last reviewed:** 2026-11-26
 
 ## Product fit
 

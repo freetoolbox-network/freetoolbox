@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const productionOrigin = 'https://freetoolbox-1lw.pages.dev';
+const productionOrigin = 'https://tryfreetoolbox.com';
 
 test('unknown routes show a helpful custom 404 page', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist/');

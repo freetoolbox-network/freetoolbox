@@ -1,5 +1,12 @@
 # Content and Maintenance Process
 
+## Production domain and SEO
+
+- Canonical production origin: `https://tryfreetoolbox.com`.
+- `https://www.tryfreetoolbox.com/*` is permanently redirected to the apex domain by `public/_redirects`.
+- Keep Astro `site`, `src/config/site.ts`, `robots.txt`, sitemap URLs, and SEO tests aligned with the canonical origin.
+- The Cloudflare Pages hostname remains a secondary deployment address; do not use it for canonical URLs.
+
 ## Content quality
 
 - Keep the site English-first and focused on image tasks in the current product scope.

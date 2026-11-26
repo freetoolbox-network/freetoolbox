@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://freetoolbox-1lw.pages.dev/sitemap.xml
+Sitemap: https://tryfreetoolbox.com/sitemap.xml
