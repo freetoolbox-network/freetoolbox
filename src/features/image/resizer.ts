@@ -25,22 +25,32 @@ export async function resizeImage(
   }
 
   const { bitmap } = await loadImage(file);
-  const canvas = document.createElement('canvas');
   try {
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Your browser could not start image processing.');
-    if (outputType === 'image/jpeg') {
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, width, height);
+    // A no-op resize must not decode and re-encode the source through Canvas.
+    // Canvas can expand optimized/indexed PNGs dramatically even when dimensions
+    // are unchanged, so preserve the original bytes whenever nothing changes.
+    if (width === bitmap.width && height === bitmap.height && outputType === file.type) {
+      return { blob: file, width, height, outputType };
     }
-    context.drawImage(bitmap, 0, 0, width, height);
-    const blob = await canvasToBlob(canvas, outputType, quality);
-    return { blob, width, height, outputType };
+
+    const canvas = document.createElement('canvas');
+    try {
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Your browser could not start image processing.');
+      if (outputType === 'image/jpeg') {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+      }
+      context.drawImage(bitmap, 0, 0, width, height);
+      const blob = await canvasToBlob(canvas, outputType, quality);
+      return { blob, width, height, outputType };
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   } finally {
     bitmap.close();
-    canvas.width = 0;
-    canvas.height = 0;
   }
 }
