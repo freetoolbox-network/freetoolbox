@@ -708,3 +708,34 @@ test('shows a clear export error and hides the result when canvas encoding fails
   await expect(page.locator('#status')).toContainText('browser could not export this image');
   await expect(page.locator('#result')).toBeHidden();
 });
+
+
+test('resizer keeps the original format by default and reports source and output file sizes', async ({ page }) => {
+  await page.goto('/tools/image-resizer/');
+  await uploadPng(page);
+  await expect(page.locator('#format')).toHaveValue('original');
+  await expect(page.locator('#format option[value="original"]')).toHaveText('Keep original format (PNG)');
+  await expect(page.locator('#quality-control')).toBeHidden();
+  await page.locator('#width').fill('400');
+  await page.getByRole('button', { name: 'Resize image' }).click();
+  await expect(page.locator('#status')).toContainText('larger than the original', { timeout: 15_000 });
+  await expect(page.locator('#details')).toContainText('Original:');
+  await expect(page.locator('#details')).toContainText('Output:');
+  const href = await page.locator('#download').getAttribute('href');
+  const outputType = await page.evaluate(async url => (await fetch(url!)).blob().then(blob => blob.type), href);
+  expect(outputType).toBe('image/png');
+});
+
+test('resizer exposes adjustable quality only for JPEG and WebP output', async ({ page }) => {
+  await page.goto('/tools/image-resizer/');
+  await uploadPng(page);
+  await expect(page.locator('#quality-control')).toBeHidden();
+  await page.locator('#format').selectOption('image/jpeg');
+  await expect(page.locator('#quality-control')).toBeVisible();
+  await page.locator('#quality').fill('70');
+  await expect(page.locator('#quality-value')).toHaveText('70%');
+  await page.locator('#format').selectOption('image/webp');
+  await expect(page.locator('#quality-control')).toBeVisible();
+  await page.locator('#format').selectOption('image/png');
+  await expect(page.locator('#quality-control')).toBeHidden();
+});

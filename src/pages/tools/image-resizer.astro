@@ -19,7 +19,20 @@ import ToolContent from '../../components/ToolContent.astro';
       </div>
       <label style="display:block;margin-top:14px"><input id="lock-ratio" type="checkbox" checked /> Keep aspect ratio</label>
       <label for="format" style="display:block;margin-top:18px">Output format</label>
-      <select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select>
+      <select id="format">
+        <option value="original">Keep original format</option>
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/webp">WebP</option>
+        <option value="image/png">PNG</option>
+      </select>
+      <div id="quality-control" hidden style="margin-top:14px">
+        <label for="quality" style="display:flex;justify-content:space-between;gap:12px">
+          <span>Output quality</span><output id="quality-value" for="quality">85%</output>
+        </label>
+        <input id="quality" type="range" min="50" max="100" step="5" value="85" style="width:100%" />
+        <p style="margin:4px 0 0"><small>Lower quality usually creates a smaller JPEG or WebP file.</small></p>
+      </div>
+      <p id="source-size" style="margin:10px 0 0"><small></small></p>
       <button id="resize" type="button" disabled style="margin-top:20px">Resize image</button>
       <p id="status" role="status" aria-live="polite">Select an image to get started.</p>
       <div id="result" hidden>
@@ -29,7 +42,7 @@ import ToolContent from '../../components/ToolContent.astro';
       </div>
     </section>
 
-    <ToolContent {...{"intro":"Resize an image by entering its output width and height in pixels. The aspect-ratio lock helps prevent accidental stretching, and the browser creates the output without uploading the source.","steps":["Select a supported image to read its original pixel dimensions.","Enter a new width or height. Keep the aspect-ratio option enabled to calculate the other dimension proportionally.","Choose PNG, JPEG, or WebP, then resize and download the result."],"useCases":["Preparing images for website layouts with exact pixel requirements.","Creating smaller dimensions for profile pictures or thumbnails.","Matching image dimensions for presentations and documents."],"faqs":[{"question":"What does keeping the aspect ratio do?","answer":"It preserves the original width-to-height proportion so the image is not visibly stretched or squashed."},{"question":"Can I enlarge a small image?","answer":"Yes, but enlarging does not add real detail. The output may look softer or pixelated compared with the original."},{"question":"Which output format should I choose?","answer":"Use JPEG for photographs, PNG for crisp graphics or transparency, and WebP when you want a modern web-friendly format."}],"related":[{"href":"/tools/image-cropper/","label":"Image Cropper","description":"Remove unwanted edges"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Reduce file size"}]}} />
+    <ToolContent {...{"intro":"Resize an image by entering its output width and height in pixels. The original format is kept by default. JPEG and WebP quality can be adjusted, and the browser processes your image without uploading it.","steps":["Select a supported image to read its original pixel dimensions and file size.","Enter a new width or height. Keep the aspect-ratio option enabled to calculate the other dimension proportionally.","Keep the original format or choose JPEG, WebP, or PNG. Adjust quality for JPEG or WebP, then resize and compare file sizes."],"useCases":["Preparing images for website layouts with exact pixel requirements.","Creating smaller dimensions for profile pictures or thumbnails.","Matching image dimensions for presentations and documents."],"faqs":[{"question":"What does keeping the aspect ratio do?","answer":"It preserves the original width-to-height proportion so the image is not visibly stretched or squashed."},{"question":"Can I enlarge a small image?","answer":"Yes, but enlarging does not add real detail. The output may look softer or pixelated compared with the original."},{"question":"Which output format should I choose?","answer":"Keep the original format to avoid an unexpected format change. Use JPEG for photographs, PNG for graphics or transparency, and WebP for a modern web-friendly format. JPEG and WebP quality can be adjusted; PNG is lossless and may produce a larger file."}],"related":[{"href":"/tools/image-cropper/","label":"Image Cropper","description":"Remove unwanted edges"},{"href":"/tools/image-compressor/","label":"Image Compressor","description":"Reduce file size"}]}} />
   </main>
   <style>[hidden] { display:none !important; }</style>
   <script>
@@ -46,6 +59,10 @@ import ToolContent from '../../components/ToolContent.astro';
     const sourcePreview = document.querySelector<HTMLImageElement>('#source-preview');
     const lockRatio = document.querySelector<HTMLInputElement>('#lock-ratio');
     const format = document.querySelector<HTMLSelectElement>('#format');
+    const qualityControl = document.querySelector<HTMLElement>('#quality-control');
+    const qualityInput = document.querySelector<HTMLInputElement>('#quality');
+    const qualityValue = document.querySelector<HTMLOutputElement>('#quality-value');
+    const sourceSize = document.querySelector<HTMLElement>('#source-size');
     const button = document.querySelector<HTMLButtonElement>('#resize');
     const status = document.querySelector<HTMLElement>('#status');
     const result = document.querySelector<HTMLElement>('#result');
@@ -57,10 +74,34 @@ import ToolContent from '../../components/ToolContent.astro';
     let outputUrl: string | null = null;
     let sourceUrl: string | null = null;
     let revision = 0;
+    let sourceFile: File | null = null;
+
+    function selectedOutputType(file: File): 'image/png' | 'image/jpeg' | 'image/webp' {
+      if (format?.value === 'original') return file.type as 'image/png' | 'image/jpeg' | 'image/webp';
+      return (format?.value ?? file.type) as 'image/png' | 'image/jpeg' | 'image/webp';
+    }
+
+    function updateFormatControls(): void {
+      if (!sourceFile || !format) return;
+      const outputType = selectedOutputType(sourceFile);
+      const usesQuality = outputType === 'image/jpeg' || outputType === 'image/webp';
+      qualityControl?.toggleAttribute('hidden', !usesQuality);
+      const originalLabel = format.querySelector<HTMLOptionElement>('option[value="original"]');
+      if (originalLabel) {
+        const extension = sourceFile.type === 'image/jpeg' ? 'JPEG' : sourceFile.type.split('/')[1].toUpperCase();
+        originalLabel.textContent = `Keep original format (${extension})`;
+      }
+    }
+
+    format?.addEventListener('change', updateFormatControls);
+    qualityInput?.addEventListener('input', () => {
+      if (qualityValue && qualityInput) qualityValue.value = `${qualityInput.value}%`;
+    });
 
     fileInput?.addEventListener('change', async () => {
       const file = fileInput.files?.[0];
       revision++;
+      sourceFile = file ?? null;
       result?.setAttribute('hidden', '');
       sourcePreviewPanel?.setAttribute('hidden', '');
       if (sourceUrl) { URL.revokeObjectURL(sourceUrl); sourceUrl = null; }
@@ -71,6 +112,9 @@ import ToolContent from '../../components/ToolContent.astro';
       if (button) button.disabled = true;
       if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
       if (!file) return;
+      if (format) format.value = 'original';
+      updateFormatControls();
+      if (sourceSize) sourceSize.textContent = `Original file size: ${formatBytes(file.size)}`;
       const error = validateImageFile(file);
       if (error) { if (status) status.textContent = error; fileInput.value = ''; button && (button.disabled = true); return; }
       const currentRevision = revision;
@@ -120,15 +164,27 @@ import ToolContent from '../../components/ToolContent.astro';
       if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
       if (status) status.textContent = 'Resizing locally…';
       try {
-        const output = await resizeImage(file, width, height, format.value as 'image/png' | 'image/jpeg' | 'image/webp');
+        const outputType = selectedOutputType(file);
+        const quality = Number(qualityInput?.value ?? 85) / 100;
+        const output = await resizeImage(file, width, height, outputType, quality);
         if (currentRevision !== revision) return;
         outputUrl = replaceObjectUrl(outputUrl, output.blob);
         const ext = output.outputType === 'image/jpeg' ? 'jpg' : output.outputType.split('/')[1];
         if (preview) preview.src = outputUrl;
         if (download) { download.href = outputUrl; download.download = `resized-image.${ext}`; }
-        if (details) details.textContent = `${width} × ${height} px · ${formatBytes(output.blob.size)}`;
+        const originalSize = file.size;
+        const sizeDifference = output.blob.size - originalSize;
+        const sizeChange = originalSize > 0 ? Math.round(Math.abs(sizeDifference) / originalSize * 100) : 0;
+        const sizeSummary = sizeDifference > 0
+          ? `Output: ${formatBytes(output.blob.size)} · ${sizeChange}% larger than original`
+          : sizeDifference < 0
+            ? `Output: ${formatBytes(output.blob.size)} · ${sizeChange}% smaller than original`
+            : `Output: ${formatBytes(output.blob.size)} · same size as original`;
+        if (details) details.textContent = `${width} × ${height} px · Original: ${formatBytes(originalSize)} · ${sizeSummary}`;
         result?.removeAttribute('hidden');
-        if (status) status.textContent = 'Resize complete. Download your image below.';
+        if (status) status.textContent = sizeDifference > 0
+          ? 'Resize complete. The output file is larger than the original; try JPEG or WebP with a lower quality, or reduce the dimensions.'
+          : 'Resize complete. Download your resized image below.';
       } catch (error) {
         if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : 'Could not resize this image.';
       } finally {
