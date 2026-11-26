@@ -118,6 +118,22 @@ test('keeps an already optimized source when JPEG encoding would increase its si
   expect(output.size).toBe(makePng().length);
 });
 
+test('resizer shows the original image immediately after upload and keeps it beside the result', async ({ page }) => {
+  await page.goto('/tools/image-resizer/');
+  await uploadPng(page);
+  await expect(page.locator('#source-preview-panel')).toBeVisible();
+  await expect(page.locator('#source-preview')).toBeVisible();
+  await expect(page.locator('#source-preview')).toHaveJSProperty('naturalWidth', 2);
+  await expect(page.locator('#dimensions')).toBeVisible();
+  await page.locator('#width').fill('4');
+  await page.getByRole('button', { name: 'Resize image' }).click();
+  await expect(page.locator('#status')).toContainText('Resize complete', { timeout: 15_000 });
+  await expect(page.locator('#source-preview-panel')).toBeVisible();
+  await expect(page.locator('#preview')).toBeVisible();
+  await expect(page.locator('#details')).toContainText('4 × 4 px');
+  await expect(page.locator('#download')).toHaveAttribute('href', /^blob:/);
+});
+
 test('resizer changes dimensions and creates a downloadable image', async ({ page }) => {
   await page.goto('/tools/image-resizer/');
   await uploadPng(page);

@@ -9,6 +9,10 @@ import ToolContent from '../../components/ToolContent.astro';
     <ToolPageHeader title="Image Resizer" description="Set exact dimensions and keep your image processing private on your device." />
     <section class="tool-panel" aria-label="Image resizer">
       <FileDropzone />
+      <div id="source-preview-panel" hidden style="margin-top:20px;padding:14px;border:1px solid var(--color-border, #d9dee7);border-radius:14px;text-align:center">
+        <p style="margin:0 0 10px;font-weight:600">Original image</p>
+        <img id="source-preview" alt="Original image preview" style="display:block;max-width:100%;max-height:320px;margin:0 auto;border-radius:8px;object-fit:contain" />
+      </div>
       <div id="dimensions" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px">
         <label>Width (px)<input id="width" type="number" min="1" max="40000" /></label>
         <label>Height (px)<input id="height" type="number" min="1" max="40000" /></label>
@@ -38,6 +42,8 @@ import ToolContent from '../../components/ToolContent.astro';
     const widthInput = document.querySelector<HTMLInputElement>('#width');
     const heightInput = document.querySelector<HTMLInputElement>('#height');
     const dimensions = document.querySelector<HTMLElement>('#dimensions');
+    const sourcePreviewPanel = document.querySelector<HTMLElement>('#source-preview-panel');
+    const sourcePreview = document.querySelector<HTMLImageElement>('#source-preview');
     const lockRatio = document.querySelector<HTMLInputElement>('#lock-ratio');
     const format = document.querySelector<HTMLSelectElement>('#format');
     const button = document.querySelector<HTMLButtonElement>('#resize');
@@ -49,12 +55,16 @@ import ToolContent from '../../components/ToolContent.astro';
     let sourceWidth = 0;
     let sourceHeight = 0;
     let outputUrl: string | null = null;
+    let sourceUrl: string | null = null;
     let revision = 0;
 
     fileInput?.addEventListener('change', async () => {
       const file = fileInput.files?.[0];
       revision++;
       result?.setAttribute('hidden', '');
+      sourcePreviewPanel?.setAttribute('hidden', '');
+      if (sourceUrl) { URL.revokeObjectURL(sourceUrl); sourceUrl = null; }
+      if (sourcePreview) sourcePreview.removeAttribute('src');
       dimensions?.setAttribute('hidden', '');
       sourceWidth = 0;
       sourceHeight = 0;
@@ -71,6 +81,9 @@ import ToolContent from '../../components/ToolContent.astro';
         sourceWidth = loaded.width;
         sourceHeight = loaded.height;
         loaded.bitmap.close();
+        sourceUrl = URL.createObjectURL(file);
+        if (sourcePreview) sourcePreview.src = sourceUrl;
+        sourcePreviewPanel?.removeAttribute('hidden');
         if (widthInput) widthInput.value = String(sourceWidth);
         if (heightInput) heightInput.value = String(sourceHeight);
         dimensions?.removeAttribute('hidden');
@@ -122,6 +135,9 @@ import ToolContent from '../../components/ToolContent.astro';
         if (currentRevision === revision) button.disabled = false;
       }
     });
-    window.addEventListener('pagehide', () => { if (outputUrl) URL.revokeObjectURL(outputUrl); });
+    window.addEventListener('pagehide', () => {
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+    });
   </script>
 </MainLayout>
