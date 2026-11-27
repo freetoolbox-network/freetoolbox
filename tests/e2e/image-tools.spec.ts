@@ -404,6 +404,32 @@ test('cropper supports drag repositioning, zoom and square output', async ({ pag
   expect(output.width).toBe(output.height);
 });
 
+test('cropper can zoom out from its initial framing without exposing empty crop areas', async ({ page }) => {
+  await page.goto('/tools/image-cropper/');
+  await uploadAlphaPng(page);
+  await page.getByRole('button', { name: 'Square' }).click();
+
+  const zoom = page.locator('#zoom');
+  const image = page.locator('#source-preview');
+  await expect(zoom).toHaveValue('1.5');
+  const initialWidth = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.width));
+
+  await zoom.fill('1');
+  const reducedWidth = await image.evaluate(element => Number.parseFloat((element as HTMLImageElement).style.width));
+  expect(reducedWidth).toBeLessThan(initialWidth);
+
+  const coverage = await page.evaluate(() => {
+    const frame = document.querySelector('#crop-frame')!.getBoundingClientRect();
+    const image = document.querySelector('#source-preview')!.getBoundingClientRect();
+    return image.left <= frame.left && image.top <= frame.top &&
+      image.right >= frame.right && image.bottom >= frame.bottom;
+  });
+  expect(coverage).toBe(true);
+
+  await page.locator('#zoom-out').click();
+  await expect(zoom).toHaveValue('1');
+});
+
 test('cropper supports keyboard repositioning with fine adjustment', async ({ page }) => {
   await page.goto('/tools/image-cropper/');
   await uploadAlphaPng(page);
