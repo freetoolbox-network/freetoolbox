@@ -4,7 +4,7 @@
 **Site:** https://tryfreetoolbox.com
 **Pages fallback hostname:** https://freetoolbox-1lw.pages.dev
 **Custom domains:** `tryfreetoolbox.com` and `www.tryfreetoolbox.com` reported Active by the site owner on 2026-11-26. Live HTTPS/redirect smoke test is still pending.
-**Last reviewed:** 2026-11-26
+**Last reviewed:** 2026-11-27
 
 ## Product fit
 
@@ -59,9 +59,25 @@ Before any provider script is deployed:
 - Re-test that image bytes remain local and are not sent to a FreeToolBox application endpoint. Advertising network requests must be distinguished from image-processing requests.
 - Never publish account credentials, API keys, zone identifiers intended to be secret, or dashboard screenshots containing personal/payment information.
 
+### Provider documentation review (2026-11-27)
+
+The following details were checked against Monetag's public documentation. They are implementation clues, not a substitute for inspecting the actual zone/account configuration:
+
+- Website verification documentation describes either a provider-issued `sw.js` file in the site root or a provider-issued verification meta tag in the document head. Use only the exact material generated in the publisher dashboard.
+- Installation instructions vary by format: OnClick, In-Page Push, and Vignette use an ad tag in the head; Push Notifications and MultiTag additionally require a root-level JS file. Do not implement a generic MultiTag installation before selecting and reviewing the actual format.
+- Monetag's consumer opt-out page describes an opt-out cookie for OnClick (popup/popunder), Native, and Interstitial ads. This is format-specific and must not be treated as a universal consent-management solution.
+- Monetag's public Cookies Policy currently displays a last-updated date of 2022-11-30 and lists specific analytics/advertising examples. Treat it as potentially stale background material, not as a reliable inventory of the cookies or requests that a future FreeToolBox integration will create.
+- Before activation, inspect the exact current provider documentation and live browser requests for the selected format, then document only verified behavior in FreeToolBox's own Privacy Policy.
+
+References:
+- https://help.monetag.com/en/articles/6726312-how-do-i-get-started-as-a-publisher-add-and-verify-your-website-s
+- https://help.monetag.com/en/articles/6726318-how-do-i-get-started-as-a-publisher-paste-the-ad-tag-into-your-website
+- https://monetag.com/opt-out/
+- https://monetag.com/cookies-policy/
+
 ## Verification and deployment notes
 
-Monetag's publisher help currently documents two website verification approaches for non-WordPress sites: upload the provider-issued `sw.js` file to the site root, or insert the provider-issued verification meta tag in the document head. Follow the exact instructions shown in the publisher dashboard; do not fabricate a verification file or tag.
+Monetag's publisher help currently documents two website verification approaches for non-WordPress sites: upload the provider-issued `sw.js` file to the site root, or insert the provider-issued verification meta tag. Follow the exact instructions shown in the publisher dashboard; do not fabricate a verification file or tag.
 
 Reference:
 - https://help.monetag.com/en/articles/6726312-how-do-i-get-started-as-a-publisher-add-and-verify-your-website-s
