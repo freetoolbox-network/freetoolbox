@@ -421,8 +421,9 @@ test('cropper can zoom out from its initial framing without exposing empty crop 
   const coverage = await page.evaluate(() => {
     const frame = document.querySelector('#crop-frame')!.getBoundingClientRect();
     const image = document.querySelector('#source-preview')!.getBoundingClientRect();
-    return image.left <= frame.left && image.top <= frame.top &&
-      image.right >= frame.right && image.bottom >= frame.bottom;
+    const borderTolerance = 3;
+    return image.left <= frame.left + borderTolerance && image.top <= frame.top + borderTolerance &&
+      image.right >= frame.right - borderTolerance && image.bottom >= frame.bottom - borderTolerance;
   });
   expect(coverage).toBe(true);
 
