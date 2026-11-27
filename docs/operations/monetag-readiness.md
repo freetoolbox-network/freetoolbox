@@ -59,7 +59,16 @@ Before any provider script is deployed:
 - Re-test that image bytes remain local and are not sent to a FreeToolBox application endpoint. Advertising network requests must be distinguished from image-processing requests.
 - Never publish account credentials, API keys, zone identifiers intended to be secret, or dashboard screenshots containing personal/payment information.
 
-### Provider documentation review (2026-11-27)
+### Browser request audit (2026-11-27)
+
+The site owner disabled Cloudflare Web Analytics / RUM for `tryfreetoolbox.com` in Cloudflare and verified in the production browser after disabling cache and hard-refreshing that neither of these requests appeared:
+
+- `https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092`
+- `https://tryfreetoolbox.com/cdn-cgi/rum?`
+
+This confirms those Cloudflare RUM requests are no longer observed in the tested browser session. Monetag remains unconfigured and no ad scripts are enabled. Repeat the request audit after any Cloudflare analytics setting change or deployment that modifies headers/layout/scripts.
+
+## Provider documentation review (2026-11-27)
 
 The following details were checked against Monetag's public documentation. They are implementation clues, not a substitute for inspecting the actual zone/account configuration:
 
