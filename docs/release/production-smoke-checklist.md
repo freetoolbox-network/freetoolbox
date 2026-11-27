@@ -10,7 +10,7 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - Live external verification on 2026-11-26: apex homepage served over HTTPS; `www` homepage resolved to the apex URL; a nested cropper URL retained both its path and `?from=www` query string; homepage and cropper canonical URLs point to the apex; `robots.txt` and the 11-URL sitemap were served with the apex sitemap URL.
 - Latest successful deployment commit: `cac5125e63f32197d3bb43fd753ab55c32c688b1` (documentation-only Monetag readiness update; application code is unchanged from the preceding application release).
 - Corresponding successful GitHub Actions run: [45959295703](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45959295703) (type checks, unit tests, build, Playwright E2E, and Cloudflare Pages deployment all succeeded).
-- Execution status: **Partial live smoke passed** for the 2026-11-26 HTTPS/redirect/canonical/robots/sitemap checks. Six-tool production workflows, browser console/network inspection, privacy/contact page checks, and physical-device tests remain outstanding. The browser Network inspection shared on 2026-11-27 is preliminary; request origins for `rum` and the long `vce...` script have not yet been confirmed.
+- Execution status: **Partial live smoke passed** for the 2026-11-26 HTTPS/redirect/canonical/robots/sitemap checks. Six-tool production workflows, browser console/network inspection, privacy/contact page checks, and physical-device tests remain outstanding. The 2026-11-27 browser Network audit identified the `rum` endpoint and `beacon.min.js` as Cloudflare RUM. The site owner disabled Cloudflare Web Analytics / RUM and confirmed after disabling cache and hard-refreshing that neither request reappeared. Other third-party requests and the six-tool/device checks remain outstanding.
 - For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
 
@@ -21,7 +21,8 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - [x] Confirm the production homepage is served over HTTPS (last externally checked 2026-11-26; recheck after this deployment).
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
-- [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
+- [x] Confirm Cloudflare RUM requests are absent after disabling Cloudflare Web Analytics and hard-refreshing with cache disabled (2026-11-27); Monetag remains disabled.
+- [ ] Audit all remaining third-party requests and confirm no advertising scripts are loaded.
 - [x] Confirm the latest successful deployment workflow completed for commit `cac5125e63f32197d3bb43fd753ab55c32c688b1`; a separate live fetch is still needed to independently verify the currently served release.
 - [x] Configure the Cloudflare Single Redirect `www-to-apex-301`: wildcard source `https://www.tryfreetoolbox.com/*`, target `https://tryfreetoolbox.com/${1}`, status 301, and Preserve query string enabled.
 - [x] Verify `www` homepage redirects to the apex and a nested cropper URL preserves its path and query string (2026-11-26).
@@ -36,6 +37,14 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - [x] `sitemap.xml` is served and lists 11 URLs on the apex hostname.
 
 These checks were performed through an external page fetch. They do not establish physical-device compatibility, browser console cleanliness, or successful interactive processing of every tool. The 2026-11-27 deployment requires a fresh live check.
+
+## Browser Network audit (2026-11-27)
+
+- [x] Identified `https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092` as the Cloudflare Insights beacon script.
+- [x] Identified `https://tryfreetoolbox.com/cdn-cgi/rum?` as the Cloudflare RUM collection endpoint.
+- [x] Disabled Cloudflare Web Analytics / RUM for the site.
+- [x] With browser cache disabled and a hard refresh, confirmed neither request reappeared.
+- [ ] Review any remaining third-party requests and repeat this check after future analytics or advertising configuration changes.
 
 ## Six-tool functional checks
 
