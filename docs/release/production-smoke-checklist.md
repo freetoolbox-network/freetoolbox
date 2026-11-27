@@ -1,7 +1,6 @@
 # Production Smoke-Test Checklist
 
 ## Purpose and status
-
 This checklist is for validating the deployed FreeToolBox site in real browsers and devices. Automated CI, emulated devices, and a successful Cloudflare deployment do **not** count as completion of these live checks.
 
 - Production URL: https://tryfreetoolbox.com
@@ -9,23 +8,23 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - Custom domains `tryfreetoolbox.com` and `www.tryfreetoolbox.com` were reported Active in Cloudflare by the site owner on 2026-11-26.
 - Cloudflare Pages `_redirects` cannot match the request hostname. The `www` to apex redirect is configured with a Cloudflare Single Redirect rule (`www-to-apex-301`), not in the Pages `_redirects` file.
 - Live external verification on 2026-11-26: apex homepage served over HTTPS; `www` homepage resolved to the apex URL; a nested cropper URL retained both its path and `?from=www` query string; homepage and cropper canonical URLs point to the apex; `robots.txt` and the 11-URL sitemap were served with the apex sitemap URL.
-- Latest verified production commit: `def1a74da4597f65c3cdf7e957f8824789b146c3` (application code is unchanged from `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847`; this follow-up updates release documentation)
-- Corresponding successful GitHub Actions run: [45818023662](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45818023662) (type checks, unit tests, build, Playwright E2E, and Cloudflare Pages deployment all succeeded)
-- Execution status: **Partial live smoke passed** for HTTPS, www-to-apex destination, path/query preservation, canonical metadata, robots.txt, and sitemap. Six-tool production workflows, browser console/network inspection, privacy/contact page checks, and physical-device tests remain outstanding.
+- Latest successful deployment commit: `cac5125e63f32197d3bb43fd753ab55c32c688b1` (documentation-only Monetag readiness update; application code is unchanged from the preceding application release).
+- Corresponding successful GitHub Actions run: [45959295703](https://github.com/xinghunbuxiu/freetoolbox/actions/runs/45959295703) (type checks, unit tests, build, Playwright E2E, and Cloudflare Pages deployment all succeeded).
+- Execution status: **Partial live smoke passed** for the 2026-11-26 HTTPS/redirect/canonical/robots/sitemap checks. Six-tool production workflows, browser console/network inspection, privacy/contact page checks, and physical-device tests remain outstanding. The browser Network inspection shared on 2026-11-27 is preliminary; request origins for `rum` and the long `vce...` script have not yet been confirmed.
 - For each new release, use the successful deployment run's `head_sha` as the release commit; do not treat this document's baseline SHA as permanently current.
 - Record date, device, OS, browser version, result, and evidence for every run.
 
 ## Before testing
 
-- [x] Open the GitHub Actions deployment run for the intended release and confirm its conclusion is successful (run `45818023662`, head `def1a74`).
+- [x] Open the GitHub Actions deployment run for the intended release and confirm its conclusion is successful (run `45959295703`, head `cac5125`).
 - [x] Confirm the run's `head_sha` is the commit intended for production.
-- [x] Confirm the production homepage is served over HTTPS.
+- [x] Confirm the production homepage is served over HTTPS (last externally checked 2026-11-26; recheck after this deployment).
 - [ ] Confirm no unexpected console errors or failed first-party asset requests.
 - [ ] Confirm privacy and contact pages show the current support address.
 - [ ] Confirm no advertising or analytics scripts are loaded while those features remain disabled.
-- [ ] Confirm the deployed release matches commit `d24cfbc3486a5e0596b8b7ea75ffcd5f872a0847` before recording results; update this line after each later release.
+- [x] Confirm the latest successful deployment workflow completed for commit `cac5125e63f32197d3bb43fd753ab55c32c688b1`; a separate live fetch is still needed to independently verify the currently served release.
 - [x] Configure the Cloudflare Single Redirect `www-to-apex-301`: wildcard source `https://www.tryfreetoolbox.com/*`, target `https://tryfreetoolbox.com/${1}`, status 301, and Preserve query string enabled.
-- [x] Verify `www` homepage redirects to the apex and a nested cropper URL preserves its path and query string.
+- [x] Verify `www` homepage redirects to the apex and a nested cropper URL preserves its path and query string (2026-11-26).
 
 ## Verified live checks (2026-11-26)
 
@@ -36,7 +35,7 @@ This checklist is for validating the deployed FreeToolBox site in real browsers 
 - [x] `robots.txt` is served and points to `https://tryfreetoolbox.com/sitemap.xml`.
 - [x] `sitemap.xml` is served and lists 11 URLs on the apex hostname.
 
-These checks were performed through an external page fetch. They do not establish physical-device compatibility, browser console cleanliness, or successful interactive processing of every tool.
+These checks were performed through an external page fetch. They do not establish physical-device compatibility, browser console cleanliness, or successful interactive processing of every tool. The 2026-11-27 deployment requires a fresh live check.
 
 ## Six-tool functional checks
 
