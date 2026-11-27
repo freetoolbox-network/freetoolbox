@@ -23,7 +23,7 @@ import ToolContent from '../../components/ToolContent.astro';
 </div>
 <div class="zoom-control">
 <label for="zoom">Zoom <output id="zoom-value">1.0×</output></label>
-<div class="zoom-row"><button id="zoom-out" type="button" class="zoom-button" aria-label="Zoom out">−</button><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /><button id="zoom-in" type="button" class="zoom-button" aria-label="Zoom in">+</button></div>
+<div class="zoom-row"><button id="zoom-out" type="button" class="zoom-button" aria-label="Zoom out">−</button><input id="zoom" type="range" min="1" max="3" step="0.01" value="1.5" /><button id="zoom-in" type="button" class="zoom-button" aria-label="Zoom in">+</button></div>
 </div>
 <div class="crop-actions"><button id="reset" type="button" class="secondary-button">Reset image</button><button id="crop" type="button">Crop image</button></div>
 <label for="format" class="format-label">Output format</label>
@@ -101,10 +101,10 @@ function setZoom(v:number){
 }
 function initialize(reset=true){
  makeFrame();baseScale=Math.max(rect.width/sourceWidth,rect.height/sourceHeight);
- const f=reset?1:Number(zoom?.value??1),s=stageSize();
+ const f=reset?1.5:Number(zoom?.value??1.5),s=stageSize();
  displayWidth=sourceWidth*baseScale*f;displayHeight=sourceHeight*baseScale*f;
  left=(s.w-displayWidth)/2;top=(s.h-displayHeight)/2;
- if(zoom&&reset)zoom.value='1';if(zoomValue&&reset)zoomValue.value='1.0×';render()
+ if(zoom&&reset)zoom.value='1.5';if(zoomValue&&reset)zoomValue.value='1.5×';render()
 }
 function coordinates(){
  const scale=displayWidth/sourceWidth,x=Math.max(0,Math.round((rect.x-left)/scale)),y=Math.max(0,Math.round((rect.y-top)/scale));
