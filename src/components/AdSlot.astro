@@ -1,11 +1,21 @@
 ---
+import { isAdPlacementEnabled, type AdPlacement } from '../config/ads';
+
 interface Props {
-  placement: 'top' | 'inline';
+  placement: AdPlacement;
 }
+
 const { placement } = Astro.props;
-const label = placement === 'top' ? 'Advertisement' : 'Sponsored placement';
+const visible = isAdPlacementEnabled(placement, Astro.url.pathname);
+const labels: Record<AdPlacement, string> = {
+  top: 'Advertisement',
+  inline: 'Sponsored placement',
+  bottom: 'Advertisement',
+};
 ---
-<aside class:list={['ad-slot', `ad-slot--${placement}`]} aria-label={label}>
-  <span class="ad-slot__label">{label}</span>
-  <span class="ad-slot__message">Ad space reserved</span>
-</aside>
+{visible && (
+  <aside class:list={['ad-slot', `ad-slot--${placement}`]} aria-label={labels[placement]} data-ad-placement={placement}>
+    <span class="ad-slot__label">{labels[placement]}</span>
+    <span class="ad-slot__message">Ad space reserved</span>
+  </aside>
+)}
