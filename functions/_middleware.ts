@@ -1,3 +1,13 @@
+declare const HTMLRewriter: {
+  new (): {
+    on(selector: string, handlers: {
+      element(element: { append(content: string, options: { html: true }): void }): void;
+    }): {
+      transform(response: Response): Response;
+    };
+  };
+};
+
 import { adsConfigKey, defaultAdsConfig, parseAdsConfig } from './_lib/ads';
 
 type Env = {
@@ -61,11 +71,5 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
     },
   }).transform(response);
 
-  const headers = new Headers(html.headers);
-  headers.set('Cache-Control', 'no-store');
-  return new Response(html.body, {
-    status: html.status,
-    statusText: html.statusText,
-    headers,
-  });
+  return html;
 };
