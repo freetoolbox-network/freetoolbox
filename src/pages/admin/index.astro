@@ -1,5 +1,5 @@
 ---
-import '../styles/global.css';
+import '../../styles/global.css';
 ---
 <!doctype html>
 <html lang="en">
@@ -22,7 +22,7 @@ import '../styles/global.css';
         <form id="login-form">
           <label for="admin-password">Admin password</label>
           <input id="admin-password" type="password" autocomplete="current-password" required />
-          <button type="submit">Sign in</button>
+          <button type="submit">Sign in</button><p id="login-status" role="status" aria-live="polite"></p>
         </form>
       </section>
       <section id="settings-panel" class="admin-panel" hidden>
@@ -52,6 +52,7 @@ import '../styles/global.css';
         const saveButton = document.getElementById('save-button');
         const logoutButton = document.getElementById('logout-button');
         const status = document.getElementById('save-status');
+        const loginStatus = document.getElementById('login-status');
         const controls = Array.from(document.querySelectorAll('[data-key]'));
         const request = async (url, options = {}) => {
           const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
@@ -71,13 +72,13 @@ import '../styles/global.css';
         };
         loginForm.addEventListener('submit', async (event) => {
           event.preventDefault();
-          status.textContent = 'Signing in…';
+          loginStatus.textContent = 'Signing in…';
           try {
             await request('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: passwordInput.value }) });
             passwordInput.value = '';
             await loadSettings();
-            status.textContent = '';
-          } catch (error) { status.textContent = error.message; }
+            loginStatus.textContent = '';
+          } catch (error) { loginStatus.textContent = error.message; }
         });
         saveButton.addEventListener('click', async () => {
           saveButton.disabled = true;
