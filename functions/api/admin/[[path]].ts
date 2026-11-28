@@ -5,7 +5,7 @@ import { clearSessionCookie, createSession, isAdmin, json, passwordMatches, same
 type Context = { request: Request; env: Env };
 
 export const onRequest = async ({ request, env }: Context): Promise<Response> => {
-  const path = new URL(request.url).pathname.replace(/\\/+$/, '').split('/').pop();
+  const path = new URL(request.url).pathname.replace(/\/+$/, '').split('/').pop();
 
   if (path === 'login' && request.method === 'POST') {
     if (!sameOrigin(request)) return json({ error: 'Invalid origin' }, 403);
