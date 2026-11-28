@@ -1,0 +1,161 @@
+---
+const title = 'IP & Network Tools — Free IP Lookup and Internet Speed Test';
+const description = 'Check your public IP address, IPv4 and IPv6 connectivity, and test your real internet download, upload, ping and jitter speeds for free.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f8ff" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://ip.tryfreetoolbox.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://ip.tryfreetoolbox.com/" />
+    <style>
+      :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#15233b;background:#f5f8ff;font-synthesis:none;text-rendering:optimizeLegibility}
+      *{box-sizing:border-box}body{margin:0}a{color:inherit;text-decoration:none}.shell{max-width:1120px;margin:auto;padding:0 24px}
+      header{height:76px;display:flex;align-items:center;border-bottom:1px solid #e5ebf5;background:#ffffffd9;backdrop-filter:blur(12px)}
+      .nav{display:flex;align-items:center;justify-content:space-between;width:100%}.brand{font-weight:800;letter-spacing:-.04em;font-size:21px}.brand span{color:#3268e8}.navlinks{display:flex;gap:26px;color:#61708a;font-size:14px}
+      .hero{padding:76px 0 46px;text-align:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #dce6fb;border-radius:99px;background:#fff;color:#4266a5;font-size:12px;font-weight:700;letter-spacing:.04em}.dot{width:7px;height:7px;background:#2fb77a;border-radius:50%}
+      h1{font-size:clamp(38px,6vw,62px);line-height:1.04;letter-spacing:-.055em;margin:22px 0 16px}.gradient{background:linear-gradient(100deg,#2463e8,#22a7a0);color:transparent;background-clip:text}.hero p{max-width:660px;margin:0 auto;color:#687891;font-size:17px;line-height:1.7}
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:50px}.panel{background:#fff;border:1px solid #e3eaf5;border-radius:22px;padding:26px;box-shadow:0 12px 40px #1c3c7010}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.panel h2{font-size:20px;margin:0;letter-spacing:-.03em}.tag{font-size:11px;font-weight:700;color:#3872db;background:#edf4ff;border-radius:99px;padding:6px 9px}
+      .muted{color:#74839b;font-size:13px;line-height:1.6}.ip-value{font-size:clamp(25px,4vw,36px);font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere;margin:24px 0 6px}.ip-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.meta{background:#f6f8fc;border-radius:12px;padding:13px}.meta small{display:block;color:#8290a6;font-size:11px;margin-bottom:5px}.meta strong{font-size:14px;overflow-wrap:anywhere}
+      button{font:inherit;border:0;cursor:pointer}.btn{border-radius:11px;padding:11px 15px;font-weight:700;font-size:13px;background:#edf3ff;color:#285fc9}.btn-primary{background:#2865e8;color:white;box-shadow:0 6px 16px #2865e833}.btn:disabled{opacity:.55;cursor:wait}.ip-actions{display:flex;gap:10px;align-items:center;margin-top:18px}
+      .speed-display{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:230px}.speed-number{font-size:58px;font-weight:800;letter-spacing:-.06em;line-height:1}.unit{font-size:13px;color:#8492a8;margin-top:7px}.speed-status{font-size:13px;color:#71809a;margin-top:16px}.speed-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.stat{background:#f6f8fc;border-radius:12px;padding:12px;text-align:center}.stat small{display:block;color:#8492a8;font-size:11px}.stat strong{display:block;margin-top:5px;font-size:17px}
+      .tools{padding:16px 0 68px}.section-title{text-align:center;margin-bottom:22px}.section-title h2{font-size:28px;letter-spacing:-.04em;margin:0 0 8px}.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tool{background:#fff;border:1px solid #e3eaf5;border-radius:16px;padding:19px}.tool b{display:block;margin-bottom:7px}.tool p{margin:0;color:#75839a;font-size:13px;line-height:1.6}
+      footer{border-top:1px solid #e5ebf5;padding:26px 0;color:#8491a5;font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+      @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:54px}.tool-grid{grid-template-columns:1fr 1fr}.navlinks{gap:14px}.panel{padding:21px}}
+      @media(max-width:480px){.shell{padding:0 16px}.navlinks a:first-child{display:none}.tool-grid{grid-template-columns:1fr}.ip-meta{grid-template-columns:1fr 1fr}.hero p{font-size:15px}}
+    </style>
+  </head>
+  <body>
+    <header><div class="shell nav"><a class="brand" href="/">Free<span>Network</span>Tools</a><nav class="navlinks"><a href="#ip">My IP</a><a href="#speed">Speed Test</a><a href="#tools">More tools</a></nav></div></header>
+    <main class="shell">
+      <section class="hero">
+        <span class="eyebrow"><span class="dot"></span> FREE NETWORK UTILITIES</span>
+        <h1>Understand your <span class="gradient">internet connection.</span></h1>
+        <p>Check your public IP address and measure your real connection speed. Simple, fast and free — no account required.</p>
+      </section>
+      <section class="grid" aria-label="Network tools">
+        <article class="panel" id="ip">
+          <div class="panel-head"><h2>Your public IP address</h2><span class="tag">IP LOOKUP</span></div>
+          <p class="muted">Your public-facing IP address as seen by the internet.</p>
+          <div class="ip-value" id="ip-address" aria-live="polite">Checking…</div>
+          <p class="muted" id="ip-version">Detecting network address</p>
+          <div class="ip-meta">
+            <div class="meta"><small>LOCATION</small><strong id="ip-location">—</strong></div>
+            <div class="meta"><small>ISP / NETWORK</small><strong id="ip-isp">—</strong></div>
+            <div class="meta"><small>TIME ZONE</small><strong id="ip-timezone">—</strong></div>
+            <div class="meta"><small>COUNTRY</small><strong id="ip-country">—</strong></div>
+          </div>
+          <div class="ip-actions"><button class="btn" id="refresh-ip">Refresh IP</button><button class="btn" id="copy-ip">Copy IP</button><span class="muted" id="ip-message" role="status"></span></div>
+        </article>
+        <article class="panel" id="speed">
+          <div class="panel-head"><h2>Internet speed test</h2><span class="tag">LIVE TEST</span></div>
+          <p class="muted">Measure latency, download and upload performance from your browser.</p>
+          <div class="speed-display">
+            <div class="speed-number" id="speed-number">—</div><div class="unit">Mbps</div><div class="speed-status" id="speed-status" aria-live="polite">Ready when you are</div>
+            <button class="btn btn-primary" id="start-test" style="margin-top:18px;padding:13px 24px">Start speed test</button>
+          </div>
+          <div class="speed-stats">
+            <div class="stat"><small> PING </small><strong id="ping">— ms</strong></div>
+            <div class="stat"><small> JITTER </small><strong id="jitter">— ms</strong></div>
+            <div class="stat"><small> UPLOAD </small><strong id="upload">— Mbps</strong></div>
+          </div>
+        </article>
+      </section>
+      <section class="tools" id="tools">
+        <div class="section-title"><h2>More network tools</h2><p class="muted">Useful diagnostics for your everyday connection.</p></div>
+        <div class="tool-grid">
+          <article class="tool"><b>IPv4 & IPv6 check</b><p>See which internet protocols your connection can reach.</p></article>
+          <article class="tool"><b>DNS lookup</b><p>Inspect DNS records and troubleshoot domain resolution.</p></article>
+          <article class="tool"><b>WebRTC leak test</b><p>Understand what network addresses your browser may expose.</p></article>
+        </div>
+      </section>
+    </main>
+    <footer><div class="shell foot"><span>© {new Date().getFullYear()} FreeNetworkTools · A FreeToolBox project</span><span>IP location is approximate. Speed results vary with network conditions.</span></div></footer>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      let currentIp = '';
+      async function loadIp(){
+        byId('ip-address').textContent = 'Checking…';
+        try {
+          const response = await fetch('https://ipapi.co/json/', {cache:'no-store'});
+          if(!response.ok) throw new Error('IP lookup service unavailable');
+          const data = await response.json();
+          currentIp = data.ip || '';
+          byId('ip-address').textContent = currentIp || 'Unavailable';
+          byId('ip-version').textContent = currentIp.includes(':') ? 'IPv6 address' : 'IPv4 address';
+          byId('ip-location').textContent = [data.city,data.region].filter(Boolean).join(', ') || 'Unavailable';
+          byId('ip-isp').textContent = data.org || 'Unavailable';
+          byId('ip-timezone').textContent = data.timezone || 'Unavailable';
+          byId('ip-country').textContent = [data.country_name,data.country_code].filter(Boolean).join(' · ') || 'Unavailable';
+        } catch(error) {
+          byId('ip-address').textContent = 'Could not detect IP';
+          byId('ip-version').textContent = 'Please check your connection and retry.';
+        }
+      }
+      byId('refresh-ip').addEventListener('click',loadIp);
+      byId('copy-ip').addEventListener('click',async()=>{
+        if(!currentIp) return;
+        try{await navigator.clipboard.writeText(currentIp);byId('ip-message').textContent='Copied';}
+        catch{byId('ip-message').textContent='Copy unavailable';}
+      });
+      loadIp();
+
+      const downUrl='https://speed.cloudflare.com/__down?bytes=5000000';
+      const upUrl='https://speed.cloudflare.com/__up';
+      const mbps=(bytes,ms)=>((bytes*8)/(ms/1000)/1000000);
+      async function latencySample(){
+        const start=performance.now();
+        const response=await fetch('https://speed.cloudflare.com/__down?bytes=1&cacheBust='+Math.random(),{cache:'no-store'});
+        if(!response.ok) throw new Error('Latency test failed');
+        await response.arrayBuffer();
+        return performance.now()-start;
+      }
+      async function downloadSample(){
+        const start=performance.now();
+        const response=await fetch(downUrl+'&cacheBust='+Math.random(),{cache:'no-store'});
+        if(!response.ok) throw new Error('Download test failed');
+        const data=await response.arrayBuffer();
+        return mbps(data.byteLength,performance.now()-start);
+      }
+      async function uploadSample(){
+        const payload=new Uint8Array(1000000);
+        crypto.getRandomValues(payload.subarray(0,65536));
+        for(let i=65536;i<payload.length;i+=65536) payload.set(payload.subarray(0,Math.min(65536,payload.length-i)),i);
+        const start=performance.now();
+        const response=await fetch(upUrl,{method:'POST',body:payload,cache:'no-store'});
+        if(!response.ok) throw new Error('Upload test failed');
+        await response.arrayBuffer();
+        return mbps(payload.byteLength,performance.now()-start);
+      }
+      byId('start-test').addEventListener('click',async()=>{
+        const button=byId('start-test');
+        button.disabled=true;button.textContent='Testing…';
+        byId('speed-status').textContent='Measuring latency…';
+        try{
+          const samples=[];
+          for(let i=0;i<5;i++) samples.push(await latencySample());
+          const ping=samples.reduce((a,b)=>a+b,0)/samples.length;
+          const jitter=samples.slice(1).reduce((a,b)=>a+Math.abs(b-samples[samples.indexOf(b)]),0)/Math.max(1,samples.length-1);
+          byId('ping').textContent=ping.toFixed(0)+' ms';
+          byId('jitter').textContent=jitter.toFixed(1)+' ms';
+          byId('speed-status').textContent='Measuring download…';
+          const download=await downloadSample();
+          byId('speed-number').textContent=download.toFixed(1);
+          byId('speed-status').textContent='Measuring upload…';
+          const upload=await uploadSample();
+          byId('upload').textContent=upload.toFixed(1)+' Mbps';
+          byId('speed-status').textContent='Test complete · approximate browser measurements';
+        }catch(error){
+          byId('speed-status').textContent='Test unavailable: '+(error.message||'network error')+'. Try again.';
+        }finally{button.disabled=false;button.textContent='Run test again';}
+      });
+    </script>
+  </body>
+</html>
