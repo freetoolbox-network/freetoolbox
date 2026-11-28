@@ -32,9 +32,9 @@ export const adConfig = {
   },
   /** Legacy reserved slots are disabled; MultiTag handles its own formats. */
   placements: {
-    top: { enabled: false, pages: [] },
-    inline: { enabled: false, pages: [] },
-    bottom: { enabled: false, pages: [] },
+    top: { enabled: false, pages: [] as string[] },
+    inline: { enabled: false, pages: [] as string[] },
+    bottom: { enabled: false, pages: [] as string[] },
   } satisfies Record<AdPlacement, PlacementRule>,
 } as const;
 
