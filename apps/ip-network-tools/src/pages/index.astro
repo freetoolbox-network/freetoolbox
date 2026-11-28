@@ -142,7 +142,7 @@ const description = 'Check your public IP address, IPv4 and IPv6 connectivity, a
           const samples=[];
           for(let i=0;i<5;i++) samples.push(await latencySample());
           const ping=samples.reduce((a,b)=>a+b,0)/samples.length;
-          const jitter=samples.slice(1).reduce((a,b)=>a+Math.abs(b-samples[samples.indexOf(b)]),0)/Math.max(1,samples.length-1);
+          const jitter=samples.slice(1).reduce((sum,value,index)=>sum+Math.abs(value-samples[index]),0)/Math.max(1,samples.length-1);
           byId('ping').textContent=ping.toFixed(0)+' ms';
           byId('jitter').textContent=jitter.toFixed(1)+' ms';
           byId('speed-status').textContent='Measuring download…';
