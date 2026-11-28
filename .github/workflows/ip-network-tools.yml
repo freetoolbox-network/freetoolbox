@@ -1,0 +1,30 @@
+name: IP Network Tools CI
+
+on:
+  push:
+    branches:
+      - project/ip-network-tools
+    paths:
+      - 'apps/ip-network-tools/**'
+      - '.github/workflows/ip-network-tools.yml'
+  pull_request:
+    paths:
+      - 'apps/ip-network-tools/**'
+      - '.github/workflows/ip-network-tools.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/ip-network-tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/ip-network-tools/package-lock.json
+      - run: npm install
+      - run: npm run check
+      - run: npm run build
