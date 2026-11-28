@@ -62,26 +62,26 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
   const tags: string[] = [];
 
   if (config.popunder) {
-    tags.push('<script async data-zone="12371350" src="https://al5sm.com/tag.min.js"></script>');
+    tags.push('<script data-cfasync="false" async data-zone="12371350" src="https://al5sm.com/tag.min.js"></script>');
   }
 
   if (config.push) {
     // Start SW registration before the deferred Monetag loader is evaluated.
     tags.push('<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function(error) { console.warn("FreeToolBox push setup failed:", error); }); }</script>');
-    tags.push('<script defer data-cfasync="false" src="https://5gvci.com/act/files/tag.min.js?z=12369369"></script>');
+    tags.push('<script data-cfasync="false" defer src="https://5gvci.com/act/files/tag.min.js?z=12369369"></script>');
   } else {
     // Remove only this site's Monetag SW; do not unregister unrelated service workers.
     tags.push('<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.getRegistration("/").then(function(registration) { if (registration && registration.active && registration.active.scriptURL === new URL("/sw.js", location.origin).href) registration.unregister(); }).catch(function(error) { console.warn("FreeToolBox push cleanup failed:", error); }); }</script>');
   }
 
   if (config.vignette) {
-    tags.push('<script async data-zone="12366608" src="https://n6wxm.com/vignette.min.js"></script>');
+    tags.push('<script data-cfasync="false" async data-zone="12366608" src="https://n6wxm.com/vignette.min.js"></script>');
   }
   if (config.inPagePushPrimary) {
-    tags.push('<script async data-zone="12366589" src="https://nap5k.com/tag.min.js"></script>');
+    tags.push('<script data-cfasync="false" async data-zone="12366589" src="https://nap5k.com/tag.min.js"></script>');
   }
   if (config.inPagePushSecondary) {
-    tags.push('<script async data-zone="12366173" src="https://nap5k.com/tag.min.js"></script>');
+    tags.push('<script data-cfasync="false" async data-zone="12366173" src="https://nap5k.com/tag.min.js"></script>');
   }
 
   const html = new HTMLRewriter().on('head', {
