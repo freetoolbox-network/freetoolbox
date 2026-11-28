@@ -8,14 +8,16 @@ type PlacementRule = {
 
 export const adConfig = {
   /**
-   * Monetag In-Page Push is loaded once from MainLayout.astro.
-   * Do not add the same zone to individual pages or slots.
+   * Monetag MultiTag is loaded once from MainLayout.astro.
+   * Its Push Notifications service worker is kept separate pending a safe root sw.js migration.
    */
   monetag: {
-    inPagePush: {
+    multiTag: {
       enabled: true,
-      zoneId: '12366173',
-      scriptUrl: 'https://nap5k.com/tag.min.js',
+      zoneId: '316798',
+      scriptUrl: 'https://quge5.com/88/tag.min.js',
+      serviceWorkerZoneId: '12366656',
+      serviceWorkerReady: false,
     },
   },
   placements: {
