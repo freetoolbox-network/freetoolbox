@@ -1,63 +1,50 @@
 # Deploy FreeToolBox to Cloudflare Pages
 
-FreeToolBox is a static Astro site. It does not require a server, database, image storage, or runtime environment variables.
-
-The production deployment uses **Cloudflare Pages Direct Upload** from GitHub Actions. GitHub remains the source of truth; Cloudflare does not need GitHub repository access. The repository stays private.
+FreeToolBox uses Astro static output plus Cloudflare Pages Functions for the online ad-management API. It does not require a separate server or database. GitHub remains the source of truth and Cloudflare Pages Direct Upload is performed by GitHub Actions.
 
 ## One-time GitHub configuration
 
-In the private repository, open **Settings → Secrets and variables → Actions → Repository secrets** and add:
+In the private repository, open **Settings → Secrets and variables → Actions → Repository secrets** and configure:
 
 | Secret | Value |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | A scoped API token with **Account → Cloudflare Pages → Edit** permission |
-| `CLOUDFLARE_ACCOUNT_ID` | The Cloudflare account ID |
+| `CLOUDFLARE_API_TOKEN` | Scoped API token with **Account → Cloudflare Pages → Edit** permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
 
-Create an API Token, not a Global API Key. Do not add DNS permissions, commit the token, or print it in workflow logs. If a token is exposed, revoke it and create a replacement.
+Create an API Token, not a Global API Key. Never paste secrets into chat or commit them to the repository.
+
+## One-time Cloudflare Pages configuration for ad management
+
+In **Workers & Pages → freetoolbox → Settings → Bindings** configure:
+
+- KV namespace binding: variable name `ADS_CONFIG`, namespace `FREETOOLBOX_ADS`.
+- Production secret `ADMIN_PASSWORD`: the password used to sign in at `/admin/`.
+- Production secret `SESSION_SECRET`: a separate long, random secret used to sign session cookies.
+
+Do not reuse the admin password as the session secret. Keep both values private. Apply the bindings/secrets to the Production environment. The admin API will not accept logins until these are configured.
 
 ## Automatic deployment
 
-Every push to `main` runs the full validation pipeline:
+Every push to `main` runs checks, unit tests, build, and Playwright E2E tests. The deploy job then checks out the source repository (including the root-level `functions/` directory), downloads the validated `dist/` artifact, verifies the Cloudflare API token, and runs Wrangler Pages Direct Upload.
 
-1. Install dependencies and Playwright Chromium.
-2. Run Astro type/content checks, unit tests, production build, and Playwright E2E tests.
-3. Upload the validated `dist/` build as a short-lived workflow artifact.
-4. Verify that the Cloudflare API token is active.
-5. Check the Cloudflare Pages project. If it does not exist, the workflow creates the `freetoolbox` project with `main` as its production branch.
-6. Wrangler uploads the already-validated static build to Cloudflare Pages.
-7. Verify the production homepage, robots file, and sitemap after deployment.
+The source checkout in the deploy job is essential: Pages Functions must be present in the project root alongside the `dist/` build directory when Wrangler deploys. Pull requests validate but do not deploy. A failed validation blocks deployment.
 
-Pull requests run validation but never deploy. A failed validation blocks deployment. The deployment job checks credentials before making Cloudflare changes and never prints the token.
+## Ad management
 
-Cloudflare assigned the Pages hostname below because the shorter `freetoolbox.pages.dev` hostname is already occupied by a different site. Use this assigned hostname consistently for production URLs until a custom domain is configured:
+After a successful deployment and Cloudflare binding setup, open:
 
-- `https://freetoolbox-1lw.pages.dev`
+- `https://tryfreetoolbox.com/admin/`
 
-## Troubleshooting authorization
+Sign in with `ADMIN_PASSWORD`. The page reads and updates ad-format switches stored in the `ADS_CONFIG` KV namespace. The public site reads the published config through `/api/ads-config`. If configuration is unavailable, the public endpoint falls back to safe defaults (all interruptive formats off; primary Direct Link on).
 
-If the workflow reports `HTTP 401` or Cloudflare error `10000 Authentication error`:
+## Security notes
 
-1. Open Cloudflare → My Profile → API Tokens.
-2. Confirm the token is an API Token (not the Global API Key), is active, and has **Account → Cloudflare Pages → Edit** permission for the intended account.
-3. Copy the token value again and replace the `CLOUDFLARE_API_TOKEN` repository secret. Never paste it into chat or source files.
-4. Confirm `CLOUDFLARE_ACCOUNT_ID` is the Account ID for that same Cloudflare account.
-5. Re-run the failed workflow from GitHub Actions, or push a new commit to `main`.
-
-If token verification succeeds but the Pages project lookup returns an authorization error, check that the token's account scope includes the account identified by `CLOUDFLARE_ACCOUNT_ID`.
-
-## Before public launch
-
-1. Review the Privacy Policy, Terms, and Contact details before promoting the site publicly. Terms still need jurisdiction-specific legal review.
-2. Open the production URL and check the homepage and all six tool routes.
-3. Test file selection, processing, preview, copy, and download in desktop and mobile browsers.
-4. Verify `/robots.txt` and `/sitemap.xml` load successfully and reference the assigned production hostname.
-5. Confirm images are processed locally and are not uploaded.
-6. Keep advertising disabled. Monetag is intentionally not configured in this release; add it only after the site content, policies, and user experience have been reviewed and the advertising account has approved the site.
-
-## Custom domain
-
-Configure a custom domain only after DNS and ownership are ready. If the production hostname changes, update `astro.config.mjs`, `src/config/site.ts`, the sitemap, and the robots sitemap URL together.
+- Use a strong, unique admin password and a separate high-entropy session secret.
+- Do not share either secret in chat, screenshots, issue comments, or logs.
+- Keep the admin session cookie HttpOnly, Secure, and SameSite Strict.
+- Ad-format changes are persisted in KV and should not require a code deployment.
+- Do not enable intrusive formats until their user experience and privacy disclosures have been reviewed.
 
 ## Rollback
 
-Cloudflare Pages keeps previous deployments. If a deployment causes a production issue, use the Pages deployment history to roll back to the last known-good deployment, then fix the source on GitHub and let CI validate the correction.
+Cloudflare Pages retains deployment history. If a release causes a production issue, roll back to the last known-good deployment in Pages, then fix the source on GitHub and let CI validate the correction.
