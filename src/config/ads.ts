@@ -1,3 +1,11 @@
+export type AdPlacement = 'top' | 'inline' | 'bottom';
+
+type PlacementRule = {
+  enabled: boolean;
+  /** Exact paths, or '*' for every page. Paths include the trailing slash. */
+  pages: string[];
+};
+
 export const adConfig = {
   /**
    * One MultiTag script provides OnClick, Push Notifications,
@@ -22,4 +30,15 @@ export const adConfig = {
       label: 'Sponsored',
     },
   },
+  /** Legacy reserved slots are disabled; MultiTag handles its own formats. */
+  placements: {
+    top: { enabled: false, pages: [] },
+    inline: { enabled: false, pages: [] },
+    bottom: { enabled: false, pages: [] },
+  } satisfies Record<AdPlacement, PlacementRule>,
 } as const;
+
+export function isAdPlacementEnabled(placement: AdPlacement, pathname: string): boolean {
+  const rule = adConfig.placements[placement];
+  return rule.enabled && (rule.pages.includes('*') || rule.pages.includes(pathname));
+}
