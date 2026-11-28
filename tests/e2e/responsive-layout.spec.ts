@@ -51,35 +51,36 @@ test('all six tool layouts stay within mobile, tablet and desktop viewport width
   }
 });
 
-test('homepage navigation and reserved ad placements fit common viewport widths', async ({ page }) => {
+test('homepage navigation and sponsored link fit common viewport widths', async ({ page }) => {
   for (const width of [320, 375, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
 
     const layout = await page.evaluate(() => {
       const header = document.querySelector<HTMLElement>('.site-header');
-      const topAd = document.querySelector<HTMLElement>('.ad-slot--top');
-      if (!header || !topAd) throw new Error('Header or top ad placement is missing');
+      const sponsored = document.querySelector<HTMLElement>('.sponsored-link');
+      if (!header || !sponsored) throw new Error('Header or sponsored link is missing');
 
       const headerRect = header.getBoundingClientRect();
-      const adRect = topAd.getBoundingClientRect();
+      const sponsoredRect = sponsored.getBoundingClientRect();
 
       return {
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: document.documentElement.clientWidth,
         headerLeft: headerRect.left,
         headerRight: headerRect.right,
-        adLeft: adRect.left,
-        adRight: adRect.right,
-        adHeight: adRect.height,
+        sponsoredLeft: sponsoredRect.left,
+        sponsoredRight: sponsoredRect.right,
+        sponsoredHeight: sponsoredRect.height,
       };
     });
 
     expect(layout.documentWidth, `Homepage overflow at ${width}px`).toBeLessThanOrEqual(layout.viewportWidth);
     expect(layout.headerLeft).toBeGreaterThanOrEqual(0);
     expect(layout.headerRight).toBeLessThanOrEqual(width);
-    expect(layout.adLeft).toBeGreaterThanOrEqual(0);
-    expect(layout.adRight).toBeLessThanOrEqual(width);
-    expect(layout.adHeight).toBeGreaterThan(0);
+    expect(layout.sponsoredLeft).toBeGreaterThanOrEqual(0);
+    expect(layout.sponsoredRight).toBeLessThanOrEqual(width);
+    expect(layout.sponsoredHeight).toBeGreaterThan(0);
+    await expect(page.locator('.sponsored-link a')).toHaveAttribute('rel', 'sponsored noopener noreferrer');
   }
 });
