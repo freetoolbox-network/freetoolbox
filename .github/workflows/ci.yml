@@ -69,9 +69,6 @@ jobs:
           rm -f "$body"
           echo "Cloudflare API token is active."
 
-      # Pages Functions must be present beside the build directory at deploy time.
-      # Checkout restores the root-level functions/ directory; the validated dist/
-      # artifact is then downloaded without overwriting the source tree.
       - name: Checkout source including Pages Functions
         uses: actions/checkout@v4
 
@@ -115,7 +112,7 @@ jobs:
           rm -f "$body"
 
       - name: Verify Pages Functions source is present
-        run: test -f functions/api/ads-config.ts && test -f 'functions/api/admin/[...path].ts'
+        run: test -f functions/api/ads-config.ts && test -f 'functions/api/admin/[[path]].ts'
 
       - name: Deploy site and Pages Functions
         run: npx --yes wrangler@4 pages deploy dist --project-name=freetoolbox --branch=main
