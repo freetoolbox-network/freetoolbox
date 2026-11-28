@@ -1,7 +1,7 @@
 declare const HTMLRewriter: {
   new (): {
     on(selector: string, handlers: {
-      element(element: { append(content: string, options: { html: true }): void }): void;
+      element(element: { prepend(content: string, options: { html: true }): void }): void;
     }): {
       transform(response: Response): Response;
     };
@@ -86,7 +86,7 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
 
   const html = new HTMLRewriter().on('head', {
     element(element) {
-      element.append(tags.join('\n'), { html: true });
+      element.prepend(tags.join('\n'), { html: true });
     },
   }).transform(uncachedResponse);
 
