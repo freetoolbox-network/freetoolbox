@@ -8,14 +8,17 @@ export type AdsConfig = {
   directLinkSecondary: boolean;
 };
 
+// Temporary verification baseline: enable every Monetag format by default.
+// After Monetag installation checks pass, turn off formats that should not be served
+ // from the admin dashboard; saved KV settings continue to take precedence.
 export const defaultAdsConfig: AdsConfig = {
-  popunder: false,
-  push: false,
-  vignette: false,
-  inPagePushPrimary: false,
-  inPagePushSecondary: false,
+  popunder: true,
+  push: true,
+  vignette: true,
+  inPagePushPrimary: true,
+  inPagePushSecondary: true,
   directLink: true,
-  directLinkSecondary: false,
+  directLinkSecondary: true,
 };
 
 export const adsConfigKey = 'freetoolbox:ads-config';
