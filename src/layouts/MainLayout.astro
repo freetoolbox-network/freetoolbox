@@ -120,6 +120,7 @@ const structuredData = {
           const script = document.createElement('script');
           script.async = true;
           script.dataset.freetoolboxZone = zone;
+          script.dataset.zone = zone;
           script.src = src;
           if (zone === '12369369') script.dataset.cfasync = 'false';
           document.head.appendChild(script);
@@ -136,7 +137,7 @@ const structuredData = {
             if (config.inPagePushPrimary) loadScript('https://nap5k.com/tag.min.js', '12366589');
             if (config.inPagePushSecondary) loadScript('https://nap5k.com/tag.min.js', '12366173');
 
-            if (config.push) {
+            if (config.push && 'serviceWorker' in navigator) {
               try {
                 await navigator.serviceWorker.register('/sw.js', { scope: '/' });
                 loadScript('https://5gvci.com/act/files/tag.min.js?z=12369369', '12369369');
