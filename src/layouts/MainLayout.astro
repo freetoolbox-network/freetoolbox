@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '../config/site';
+import { adConfig } from '../config/ads';
 import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
@@ -17,7 +18,11 @@ const structuredData = {
 <!doctype html>
 <html lang="en">
   <head>
-    <script is:inline src="https://quge5.com/88/tag.min.js" data-zone="316798" async data-cfasync="false"></script>
+    {adConfig.monetag.formats.popunder.enabled && <script is:inline>(function(s){s.dataset.zone='12371350',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
+    {adConfig.monetag.formats.push.enabled && <script is:inline src="https://5gvci.com/act/files/tag.min.js?z=12369369" data-cfasync="false" async></script>}
+    {adConfig.monetag.formats.vignette.enabled && <script is:inline>(function(s){s.dataset.zone='12366608',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
+    {adConfig.monetag.formats.inPagePushPrimary.enabled && <script is:inline>(function(s){s.dataset.zone='12366589',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
+    {adConfig.monetag.formats.inPagePushSecondary.enabled && <script is:inline>(function(s){s.dataset.zone='12366173',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
