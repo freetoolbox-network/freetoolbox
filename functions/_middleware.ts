@@ -61,27 +61,29 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
 
   const tags: string[] = [];
 
+  // Keep the Monetag installation snippets exactly as supplied by the site owner.
+  // Their inline loaders create and append the external script at runtime.
   if (config.popunder) {
-    tags.push('<script data-cfasync="false" async data-zone="12371350" src="https://al5sm.com/tag.min.js"></script>');
+    tags.push("<script>(function(s){s.dataset.zone='12371350',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   }
 
   if (config.push) {
-    // Start SW registration before the deferred Monetag loader is evaluated.
+    // Register the matching site-root Service Worker, then preserve the supplied async tag.
     tags.push('<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function(error) { console.warn("FreeToolBox push setup failed:", error); }); }</script>');
-    tags.push('<script data-cfasync="false" defer src="https://5gvci.com/act/files/tag.min.js?z=12369369"></script>');
+    tags.push('<script src="https://5gvci.com/act/files/tag.min.js?z=12369369" data-cfasync="false" async></script>');
   } else {
     // Remove only this site's Monetag SW; do not unregister unrelated service workers.
     tags.push('<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.getRegistration("/").then(function(registration) { if (registration && registration.active && registration.active.scriptURL === new URL("/sw.js", location.origin).href) registration.unregister(); }).catch(function(error) { console.warn("FreeToolBox push cleanup failed:", error); }); }</script>');
   }
 
   if (config.vignette) {
-    tags.push('<script data-cfasync="false" async data-zone="12366608" src="https://n6wxm.com/vignette.min.js"></script>');
+    tags.push("<script>(function(s){s.dataset.zone='12366608',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   }
   if (config.inPagePushPrimary) {
-    tags.push('<script data-cfasync="false" async data-zone="12366589" src="https://nap5k.com/tag.min.js"></script>');
+    tags.push("<script>(function(s){s.dataset.zone='12366589',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   }
   if (config.inPagePushSecondary) {
-    tags.push('<script data-cfasync="false" async data-zone="12366173" src="https://nap5k.com/tag.min.js"></script>');
+    tags.push("<script>(function(s){s.dataset.zone='12366173',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   }
 
   const html = new HTMLRewriter().on('head', {
