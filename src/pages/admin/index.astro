@@ -1,0 +1,129 @@
+---
+import '../../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ad Management | FreeToolBox</title>
+  </head>
+  <body class="admin-body">
+    <main class="admin-shell">
+      <a class="admin-back" href="/">← FreeToolBox</a>
+      <header>
+        <span class="section-kicker">PUBLISHER CONTROL</span>
+        <h1>Ad management</h1>
+        <p>Turn each Monetag format on or off. Changes are saved instantly and do not require a site deployment.</p>
+      </header>
+      <section id="login-panel" class="admin-panel">
+        <h2>Administrator login</h2>
+        <form id="login-form">
+          <label for="admin-password">Admin password</label>
+          <input id="admin-password" type="password" autocomplete="current-password" required />
+          <button type="submit">Sign in</button><p id="login-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section id="settings-panel" class="admin-panel" hidden>
+        <div class="admin-panel-heading">
+          <div><h2>Monetag formats</h2><p>Disabled formats do not load on the public website.</p></div>
+          <button type="button" id="logout-button" class="secondary">Sign out</button>
+        </div>
+        <div class="ad-controls">
+          <label class="ad-control"><span><strong>Popunder</strong><small>Opens an advertiser page after user interaction</small></span><input type="checkbox" data-key="popunder" /></label>
+          <label class="ad-control"><span><strong>Push notifications</strong><small>Requires browser permission and its service worker</small></span><input type="checkbox" data-key="push" /></label>
+          <label class="ad-control"><span><strong>Vignette banner</strong><small>Full-screen interstitial overlay</small></span><input type="checkbox" data-key="vignette" /></label>
+          <label class="ad-control"><span><strong>In-Page Push · Zone 12366589</strong><small>On-page push-style ad</small></span><input type="checkbox" data-key="inPagePushPrimary" /></label>
+          <label class="ad-control"><span><strong>In-Page Push · Zone 12366173</strong><small>Second independent zone</small></span><input type="checkbox" data-key="inPagePushSecondary" /></label>
+          <label class="ad-control"><span><strong>Sponsored Direct Link · 12366669</strong><small>Visible sponsored link on the homepage</small></span><input type="checkbox" data-key="directLink" /></label>
+          <label class="ad-control"><span><strong>Sponsored Direct Link · 12366662</strong><small>Second link slot (currently not displayed)</small></span><input type="checkbox" data-key="directLinkSecondary" /></label>
+        </div>
+        <div class="admin-actions"><button type="button" id="save-button">Save changes</button><span id="save-status" role="status" aria-live="polite"></span></div>
+        <p class="admin-note">Changes may take a short time to appear due to browser caching. Refresh the public page to load the latest settings.</p>
+      </section>
+    </main>
+    <script is:inline>
+      (() => {
+        const loginPanel = document.getElementById('login-panel');
+        const settingsPanel = document.getElementById('settings-panel');
+        const loginForm = document.getElementById('login-form');
+        const passwordInput = document.getElementById('admin-password');
+        const saveButton = document.getElementById('save-button');
+        const logoutButton = document.getElementById('logout-button');
+        const status = document.getElementById('save-status');
+        const loginStatus = document.getElementById('login-status');
+        const controls = Array.from(document.querySelectorAll('[data-key]'));
+        const request = async (url, options = {}) => {
+          const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'Request failed');
+          return data;
+        };
+        const readControls = () => Object.fromEntries(controls.map((control) => [control.dataset.key, control.checked]));
+        const showSettings = (config) => {
+          controls.forEach((control) => { control.checked = Boolean(config[control.dataset.key]); });
+          loginPanel.hidden = true;
+          settingsPanel.hidden = false;
+        };
+        const loadSettings = async () => {
+          try { showSettings(await request('/api/admin/config')); }
+          catch { loginPanel.hidden = false; settingsPanel.hidden = true; }
+        };
+        loginForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          loginStatus.textContent = 'Signing in…';
+          try {
+            await request('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: passwordInput.value }) });
+            passwordInput.value = '';
+            await loadSettings();
+            loginStatus.textContent = '';
+          } catch (error) { loginStatus.textContent = error.message; }
+        });
+        saveButton.addEventListener('click', async () => {
+          saveButton.disabled = true;
+          status.textContent = 'Saving…';
+          try {
+            const result = await request('/api/admin/config', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(readControls()) });
+            showSettings(result.config);
+            status.textContent = 'Saved. Refresh the public site to apply.';
+          } catch (error) { status.textContent = error.message; }
+          finally { saveButton.disabled = false; }
+        });
+        logoutButton.addEventListener('click', async () => {
+          try { await request('/api/admin/logout', { method: 'POST' }); } finally {
+            settingsPanel.hidden = true;
+            loginPanel.hidden = false;
+            status.textContent = 'Signed out';
+          }
+        });
+        loadSettings();
+      })();
+    </script>
+    <style>
+      .admin-body{background:#f7f8f6;min-height:100vh;color:#20342a}
+      .admin-shell{width:min(760px,calc(100% - 32px));margin:0 auto;padding:48px 0 72px}
+      .admin-back{display:inline-block;margin-bottom:36px;color:#47745d;text-decoration:none;font-weight:650}
+      .admin-shell h1{font-size:clamp(2rem,5vw,3rem);margin:8px 0}
+      .admin-shell header p,.admin-panel p{color:#718078;line-height:1.6}
+      .admin-panel{background:#fff;border:1px solid #dce5df;border-radius:16px;padding:24px;margin-top:28px}
+      .admin-panel h2{margin:0 0 8px;font-size:1.25rem}
+      #login-form{display:grid;gap:12px;max-width:420px}
+      #login-form label{font-weight:650}
+      #login-form input{padding:12px;border:1px solid #cbd7cf;border-radius:8px;font:inherit}
+      .admin-shell button{background:#176b45;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}
+      .admin-shell button:disabled{opacity:.6;cursor:wait}
+      .admin-shell button.secondary{background:#eef3ef;color:#294536}
+      .admin-panel-heading,.admin-actions{display:flex;align-items:center;justify-content:space-between;gap:16px}
+      .ad-controls{margin-top:18px;border-top:1px solid #e8eee9}
+      .ad-control{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid #e8eee9;cursor:pointer}
+      .ad-control span{display:grid;gap:4px}
+      .ad-control small{color:#78877e;line-height:1.4}
+      .ad-control input{width:22px;height:22px;accent-color:#176b45;flex:0 0 auto}
+      .admin-actions{justify-content:flex-start;margin-top:20px}
+      #save-status{font-size:.9rem;color:#47745d}
+      .admin-note{font-size:.85rem;margin-top:18px}
+      [hidden]{display:none!important}
+    </style>
+  </body>
+</html>

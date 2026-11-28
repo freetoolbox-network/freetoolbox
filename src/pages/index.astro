@@ -1,7 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { tools } from '../config/tools';
-import { adConfig } from '../config/ads';
 const toolIcons: Record<string, string> = {
   'image-compressor': '↘',
   'image-resizer': '↗',
@@ -43,14 +42,11 @@ const toolIcons: Record<string, string> = {
           </span>
         </a>)}
       </div>
-      {adConfig.monetag.directLink.enabled && (
-        <aside class="sponsored-link" aria-label="Sponsored link">
-          <span class="sponsored-link__label">Sponsored</span>
-          <a href={adConfig.monetag.directLink.url} target="_blank" rel="sponsored noopener noreferrer">
-            Explore sponsored offers <span aria-hidden="true">↗</span>
-          </a>
-        </aside>
-      )}
+      <aside id="monetag-sponsored-links" class="sponsored-link" aria-label="Sponsored links">
+        <span class="sponsored-link__label">Sponsored</span>
+        <a href="https://uplcm.com/4/12366669" target="_blank" rel="sponsored noopener noreferrer">Explore sponsored offers ↗</a>
+      </aside>
+
     </section>
     <section class="privacy-strip container">
       <div class="privacy-mark" aria-hidden="true">⌑</div>

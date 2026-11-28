@@ -1,6 +1,5 @@
 ---
 import { siteConfig } from '../config/site';
-import { adConfig } from '../config/ads';
 import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
@@ -18,11 +17,6 @@ const structuredData = {
 <!doctype html>
 <html lang="en">
   <head>
-    {adConfig.monetag.formats.popunder.enabled && <script is:inline>(function(s){s.dataset.zone='12371350',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
-    {adConfig.monetag.formats.push.enabled && <script is:inline src="https://5gvci.com/act/files/tag.min.js?z=12369369" data-cfasync="false" async></script>}
-    {adConfig.monetag.formats.vignette.enabled && <script is:inline>(function(s){s.dataset.zone='12366608',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
-    {adConfig.monetag.formats.inPagePushPrimary.enabled && <script is:inline>(function(s){s.dataset.zone='12366589',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
-    {adConfig.monetag.formats.inPagePushSecondary.enabled && <script is:inline>(function(s){s.dataset.zone='12366173',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
@@ -117,6 +111,70 @@ const structuredData = {
         const existingChoice = readChoice();
         if (existingChoice === 'accepted') loadAnalytics();
         else if (existingChoice !== 'rejected') showSettings();
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        const loadScript = (src, zone) => {
+          if (document.querySelector('script[data-freetoolbox-zone="' + zone + '"]')) return;
+          const script = document.createElement('script');
+          script.async = true;
+          script.dataset.freetoolboxZone = zone;
+          script.dataset.zone = zone;
+          script.src = src;
+          if (zone === '12369369') script.dataset.cfasync = 'false';
+          document.head.appendChild(script);
+        };
+
+        const loadAds = async () => {
+          try {
+            const response = await fetch('/api/ads-config', { cache: 'no-store' });
+            if (!response.ok) return;
+            const config = await response.json();
+
+            if (config.popunder) loadScript('https://al5sm.com/tag.min.js', '12371350');
+            if (config.vignette) loadScript('https://n6wxm.com/vignette.min.js', '12366608');
+            if (config.inPagePushPrimary) loadScript('https://nap5k.com/tag.min.js', '12366589');
+            if (config.inPagePushSecondary) loadScript('https://nap5k.com/tag.min.js', '12366173');
+
+            if (config.push && 'serviceWorker' in navigator) {
+              try {
+                await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                loadScript('https://5gvci.com/act/files/tag.min.js?z=12369369', '12369369');
+              } catch (error) {
+                console.warn('FreeToolBox push setup failed:', error);
+              }
+            } else if ('serviceWorker' in navigator) {
+              const registration = await navigator.serviceWorker.getRegistration('/');
+              if (registration && registration.active && registration.active.scriptURL === new URL('/sw.js', location.origin).href) {
+                await registration.unregister();
+              }
+            }
+
+            const sponsorSlot = document.getElementById('monetag-sponsored-links');
+            if (sponsorSlot) {
+              sponsorSlot.replaceChildren();
+              const links = [
+                { enabled: config.directLink, url: 'https://uplcm.com/4/12366669', label: 'Explore sponsored offers' },
+                { enabled: config.directLinkSecondary, url: 'https://uplcm.com/4/12366662', label: 'More sponsored offers' },
+              ];
+              for (const item of links) {
+                if (!item.enabled) continue;
+                const link = document.createElement('a');
+                link.href = item.url;
+                link.target = '_blank';
+                link.rel = 'sponsored noopener noreferrer';
+                link.textContent = item.label + ' ↗';
+                sponsorSlot.appendChild(link);
+              }
+              sponsorSlot.hidden = sponsorSlot.childElementCount === 0;
+            }
+          } catch (error) {
+            console.warn('FreeToolBox ad settings could not be loaded:', error);
+          }
+        };
+
+        loadAds();
       })();
     </script>
   </body>
