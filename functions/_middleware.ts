@@ -50,8 +50,7 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
     tags.push("<script>(function(s){s.dataset.zone='12371350',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   }
   if (config.push) {
-    tags.push('<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", {scope:"/"}).catch(function(error){console.warn("FreeToolBox push setup failed:",error)});</script>');
-    tags.push('<script src="https://5gvci.com/act/files/tag.min.js?z=12369369" data-cfasync="false" async></script>');
+    tags.push('<script>(async function(){if (!("serviceWorker" in navigator)) return; try { await navigator.serviceWorker.register("/sw.js", {scope:"/"}); var s=document.createElement("script"); s.src="https://5gvci.com/act/files/tag.min.js?z=12369369"; s.async=true; s.dataset.cfasync="false"; document.head.appendChild(s); } catch(error) { console.warn("FreeToolBox push setup failed:",error); }})();</script>');
   }
   if (config.vignette) {
     tags.push("<script>(function(s){s.dataset.zone='12366608',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
