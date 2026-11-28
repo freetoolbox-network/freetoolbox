@@ -1,7 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import AdSlot from '../components/AdSlot.astro';
 import { tools } from '../config/tools';
+import { adConfig } from '../config/ads';
 const toolIcons: Record<string, string> = {
   'image-compressor': '↘',
   'image-resizer': '↗',
@@ -24,7 +24,6 @@ const toolIcons: Record<string, string> = {
         <span><b aria-hidden="true">✓</b> No sign-up required</span>
       </div>
     </section>
-    <div class="container"><AdSlot placement="inline" /></div>
     <section class="container tools-section" id="tools" aria-labelledby="tools-heading">
       <div class="section-intro">
         <div>
@@ -44,6 +43,14 @@ const toolIcons: Record<string, string> = {
           </span>
         </a>)}
       </div>
+      {adConfig.monetag.directLink.enabled && (
+        <aside class="sponsored-link" aria-label="Sponsored link">
+          <span class="sponsored-link__label">Sponsored</span>
+          <a href={adConfig.monetag.directLink.url} target="_blank" rel="sponsored noopener noreferrer">
+            Explore sponsored offers <span aria-hidden="true">↗</span>
+          </a>
+        </aside>
+      )}
     </section>
     <section class="privacy-strip container">
       <div class="privacy-mark" aria-hidden="true">⌑</div>
