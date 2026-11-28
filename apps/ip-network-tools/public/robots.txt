@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ip.tryfreetoolbox.com/sitemap-index.xml
+Sitemap: https://ip.tryfreetoolbox.com/sitemap.xml
