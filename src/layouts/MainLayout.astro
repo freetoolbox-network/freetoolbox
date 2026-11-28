@@ -55,9 +55,64 @@ const structuredData = {
           <a href="/privacy-policy/">Privacy</a>
           <a href="/terms/">Terms</a>
           <a href="/contact/">Contact</a>
+          <button type="button" id="open-cookie-settings" class="cookie-settings-link">Cookie settings</button>
         </nav>
         <span class="copyright">© {new Date().getFullYear()} FreeToolBox</span>
       </div>
     </footer>
+
+    <section id="analytics-consent" aria-label="Privacy choices" aria-live="polite" hidden style="position:fixed;z-index:1000;left:16px;right:16px;bottom:16px;max-width:760px;margin:0 auto;padding:18px;background:#fff;color:#17211b;border:1px solid #d9e1db;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.16);">
+      <p style="margin:0 0 8px;font-weight:700;">Your privacy choices</p>
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.5;">We use Google Analytics to understand website traffic and improve FreeToolBox. Analytics will only load if you allow it. You can change this choice at any time in Cookie settings. <a href="/privacy-policy/">Read our Privacy Policy</a>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="allow-analytics" style="padding:9px 14px;border:0;border-radius:8px;background:#176b45;color:#fff;font-weight:600;cursor:pointer;">Allow analytics</button>
+        <button type="button" id="reject-analytics" style="padding:9px 14px;border:1px solid #9aa79e;border-radius:8px;background:#fff;color:#17211b;font-weight:600;cursor:pointer;">Reject optional analytics</button>
+      </div>
+    </section>
+
+    <script is:inline>
+      (() => {
+        const measurementId = 'G-0YBT2RYBHK';
+        const storageKey = 'freetoolbox-analytics-consent';
+        const panel = document.getElementById('analytics-consent');
+        const allowButton = document.getElementById('allow-analytics');
+        const rejectButton = document.getElementById('reject-analytics');
+        const settingsButton = document.getElementById('open-cookie-settings');
+        let analyticsLoaded = false;
+
+        const loadAnalytics = () => {
+          if (analyticsLoaded) return;
+          analyticsLoaded = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', measurementId);
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          document.head.appendChild(script);
+        };
+
+        const readChoice = () => {
+          try { return window.localStorage.getItem(storageKey); } catch { return null; }
+        };
+
+        const saveChoice = (choice) => {
+          try { window.localStorage.setItem(storageKey, choice); } catch { /* Keep this page usable if storage is unavailable. */ }
+          panel.hidden = true;
+          if (choice === 'accepted') loadAnalytics();
+        };
+
+        const showSettings = () => { panel.hidden = false; };
+
+        allowButton.addEventListener('click', () => saveChoice('accepted'));
+        rejectButton.addEventListener('click', () => saveChoice('rejected'));
+        settingsButton.addEventListener('click', showSettings);
+
+        const existingChoice = readChoice();
+        if (existingChoice === 'accepted') loadAnalytics();
+        else if (existingChoice !== 'rejected') showSettings();
+      })();
+    </script>
   </body>
 </html>
