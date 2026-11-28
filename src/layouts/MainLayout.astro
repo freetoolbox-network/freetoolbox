@@ -1,6 +1,5 @@
 ---
 import { siteConfig } from '../config/site';
-import AdSlot from '../components/AdSlot.astro';
 import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
@@ -48,9 +47,7 @@ const structuredData = {
         </nav>
       </div>
     </header>
-    <AdSlot placement="top" />
     <slot />
-    <AdSlot placement="bottom" />
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand"><a class="brand" href="/">FreeToolBox<span class="brand-period">.</span></a><p>Useful image tools. No fuss.</p></div>
