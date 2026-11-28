@@ -1,15 +1,8 @@
-export type AdPlacement = 'top' | 'inline' | 'bottom';
-
-type PlacementRule = {
-  enabled: boolean;
-  /** Exact paths, or '*' for every page. Paths include the trailing slash. */
-  pages: string[];
-};
-
 export const adConfig = {
   /**
-   * Monetag MultiTag is loaded once from MainLayout.astro.
-   * Its Push Notifications service worker is kept separate pending a safe root sw.js migration.
+   * One MultiTag script provides OnClick, Push Notifications,
+   * In-Page Push, and Vignette Banner. Its Push service worker
+   * is installed at /sw.js.
    */
   monetag: {
     multiTag: {
@@ -17,27 +10,16 @@ export const adConfig = {
       zoneId: '316798',
       scriptUrl: 'https://quge5.com/88/tag.min.js',
       serviceWorkerZoneId: '12366656',
-      serviceWorkerReady: false,
+      serviceWorkerPath: '/sw.js',
+    },
+    /**
+     * Direct Link is a normal user-initiated hyperlink, not a script
+     * or automatic redirect. Display only in a clearly labeled sponsor area.
+     */
+    directLink: {
+      enabled: true,
+      url: 'https://uplcm.com/4/12366669',
+      label: 'Sponsored',
     },
   },
-  placements: {
-    top: {
-      enabled: true,
-      pages: ['*'],
-    },
-    inline: {
-      enabled: true,
-      pages: ['/'],
-    },
-    bottom: {
-      enabled: true,
-      pages: ['*'],
-    },
-  } satisfies Record<AdPlacement, PlacementRule>,
 } as const;
-
-export function isAdPlacementEnabled(placement: AdPlacement, pathname: string): boolean {
-  const rule = adConfig.placements[placement];
-  if (!rule.enabled) return false;
-  return rule.pages.includes('*') || rule.pages.includes(pathname);
-}
