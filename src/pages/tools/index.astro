@@ -1,0 +1,36 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { tools } from '../../config/tools';
+const toolIcons: Record<string, string> = {
+  'image-compressor': '↘', 'image-resizer': '↗', 'image-converter': '⇄',
+  'image-cropper': '⌗', 'image-to-base64': '</>', 'color-picker': '◉',
+};
+---
+<MainLayout title="Image Tools" description="Browse free image tools to compress, resize, convert and edit images privately in your browser.">
+  <main id="main-content" tabindex="-1">
+    <section class="hero container">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Simple · Free · Private</span>
+      <h1>Everything you need to<br /><span>work with images.</span></h1>
+      <p>Fast, free image tools that run right in your browser. No account, no uploads, no complicated software.</p>
+      <a class="hero-cta" href="#tools">Explore all tools <span aria-hidden="true">↓</span></a>
+      <div class="trust-points" aria-label="Product benefits">
+        <span><b aria-hidden="true">✓</b> 100% in your browser</span>
+        <span><b aria-hidden="true">✓</b> Your files stay private</span>
+        <span><b aria-hidden="true">✓</b> No sign-up required</span>
+      </div>
+    </section>
+    <section class="container tools-section" id="tools" aria-labelledby="tools-heading">
+      <div class="section-intro"><div><span class="section-kicker">THE TOOLKIT</span><h2 class="section-heading" id="tools-heading">Find the right tool for the job</h2><p>Everything is free to use. Pick a tool and get started in seconds.</p></div><span class="tool-count">06 tools <span aria-hidden="true">↗</span></span></div>
+      <div class="tool-grid">
+        {tools.map((tool) => <a class="tool-card" href={tool.status === 'available' ? `/tools/${tool.slug}/` : '#tools'} aria-label={tool.name}>
+          <span class="tool-icon" aria-hidden="true">{toolIcons[tool.slug] ?? '✦'}</span>
+          <span class="tool-card__body"><h3>{tool.name}</h3><p>{tool.description}</p><span class:list={['tool-status', { soon: tool.status !== 'available' }]}>{tool.status === 'available' ? 'Open tool' : 'Coming soon'} <span aria-hidden="true">→</span></span></span>
+        </a>)}
+      </div>
+      <aside id="monetag-sponsored-links" class="sponsored-link" aria-label="Sponsored links"><span class="sponsored-link__label">Sponsored</span><a href="https://uplcm.com/4/12366669" target="_blank" rel="sponsored noopener noreferrer">Explore sponsored offers ↗</a></aside>
+    </section>
+    <section class="container" aria-label="Advertisement" style="padding:0 0 48px"><div style="max-width:100%;overflow:hidden"><span class="ad-slot__label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-format="autorelaxed" data-ad-client="ca-pub-5915327923582064" data-ad-slot="8350491552"></ins></div></section>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <section class="privacy-strip container"><div class="privacy-mark" aria-hidden="true">⌑</div><div><h2>Your images never leave your device.</h2><p>All image processing happens locally in your browser. We don't upload or store your files.</p></div><a href="/about/">Learn about us <span aria-hidden="true">→</span></a></section>
+  </main>
+</MainLayout>
