@@ -1,7 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 const initialSites = [
-  { name: 'FreeToolBox', description: 'Free browser-based image tools for compressing, resizing, converting and editing images.', url: 'https://tryfreetoolbox.com/' },
   { name: 'IP Network Tools', description: 'IP lookup, network speed tests, DNS checks and connection diagnostics.', url: 'https://ip.tryfreetoolbox.com/' },
 ];
 ---
@@ -19,7 +18,7 @@ const initialSites = [
     <section class="container network-directory" id="network-sites" aria-labelledby="directory-title">
       <div class="directory-heading">
         <div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div>
-        <span class="directory-count" id="site-count">2 services</span>
+        <span class="directory-count" id="site-count">1 service</span>
       </div>
       <div class="network-grid" id="network-grid">
         {initialSites.map((site, index) => <article class="network-card">
@@ -33,7 +32,7 @@ const initialSites = [
     <section class="network-principles">
       <div class="container principles-inner">
         <div><span class="network-kicker">OUR APPROACH</span><h2>Small tools, clear purpose.</h2></div>
-        <p>We bring independent services together in one easy-to-explore directory. Each service can evolve on its own, while the network gives visitors one place to discover what is available.</p>
+        <p>We bring independent sub-sites together in one easy-to-explore directory. Each service can evolve on its own, while the network gives visitors one place to discover what is available.</p>
       </div>
     </section>
   </main>
