@@ -19,10 +19,9 @@ test('homepage is the network directory and exposes canonical search metadata', 
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'The FreeToolBox Network | FreeToolBox');
 });
 
-test('legacy /network/ route redirects to the network homepage', async ({ page }) => {
-  await page.goto('/network/');
-  await expect(page).toHaveURL(`${productionOrigin}/`);
-  await expect(page.getByRole('heading', { name: /One connected network/i })).toBeVisible();
+test('legacy /network/ route is not retained', async ({ page }) => {
+  const response = await page.goto('/network/');
+  expect(response?.status()).toBe(404);
 });
 
 test('image tools have a dedicated landing page', async ({ page }) => {
