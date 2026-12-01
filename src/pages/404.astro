@@ -1,29 +1,16 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 ---
-
-<MainLayout title="Page Not Found" description="The page you're looking for doesn't exist. Find a free image tool on FreeToolBox.">
+<MainLayout title="Page Not Found" description="The page you're looking for doesn't exist. Explore the FreeToolBox network.">
   <main id="main-content" tabindex="-1" class="page-main container">
     <section class="not-found" aria-labelledby="not-found-title">
-      <span class="not-found__code" aria-hidden="true">404</span>
-      <p class="section-kicker">PAGE NOT FOUND</p>
+      <span class="not-found__code" aria-hidden="true">404</span><p class="section-kicker">PAGE NOT FOUND</p>
       <h1 id="not-found-title">This page seems to be missing.</h1>
-      <p class="not-found__description">The link may be outdated, or the page may have moved. Your image tools are still right where you left them.</p>
-      <div class="not-found__actions">
-        <a class="hero-cta" href="/">Back to homepage</a>
-        <a class="not-found__secondary" href="/#tools">Browse all image tools</a>
-      </div>
+      <p class="not-found__description">The link may be outdated, or the page may have moved. Explore the network or browse our image tools.</p>
+      <div class="not-found__actions"><a class="hero-cta" href="/">Back to homepage</a><a class="not-found__secondary" href="/tools/">Browse image tools</a></div>
     </section>
   </main>
   <style>
-    .not-found { max-width: 680px; margin: 20px auto 48px; text-align: center; }
-    .not-found__code { display: block; color: #dcebe1; font-size: clamp(5rem, 18vw, 10rem); font-weight: 900; line-height: .95; letter-spacing: -.09em; }
-    .not-found .section-kicker { display: inline-block; margin: 24px 0 0; }
-    .not-found h1 { margin: 12px auto; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.06em; }
-    .not-found__description { max-width: 500px; margin: 0 auto; color: #68776f; line-height: 1.7; }
-    .not-found__actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 26px; }
-    .not-found__actions .hero-cta { margin: 0; }
-    .not-found__secondary { color: #187653; font-size: .9rem; font-weight: 700; text-decoration: none; }
-    .not-found__secondary:hover { text-decoration: underline; }
+    .not-found{max-width:680px;margin:20px auto 48px;text-align:center}.not-found__code{display:block;color:#dcebe1;font-size:clamp(5rem,18vw,10rem);font-weight:900;line-height:.95;letter-spacing:-.09em}.not-found .section-kicker{display:inline-block;margin:24px 0 0}.not-found h1{margin:12px auto;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.06em}.not-found__description{max-width:500px;margin:0 auto;color:#68776f;line-height:1.7}.not-found__actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:26px}.not-found__actions .hero-cta{margin:0}.not-found__secondary{color:#187653;font-size:.9rem;font-weight:700;text-decoration:none}
   </style>
 </MainLayout>
