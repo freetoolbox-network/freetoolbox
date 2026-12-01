@@ -13,6 +13,7 @@ test('unknown routes show a helpful custom 404 page', async ({ page }) => {
 test('homepage exposes a canonical URL and complete basic search metadata', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Free Online Image Tools | FreeToolBox');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Image Tools.');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /free browser-based image tools/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${productionOrigin}/`);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Free Online Image Tools | FreeToolBox');
