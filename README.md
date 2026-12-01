@@ -4,6 +4,12 @@ Free online image tools for everyone.
 
 FreeToolBox is an English-first collection of browser-based image utilities. Image processing is performed locally in the user's browser; files are not uploaded to an application server.
 
+## Network directory
+
+- Public network directory: `/network/`.
+- The directory reads the production-only public listing from the Site Operations Worker.
+- The API returns only site name, short description, and public URL; private repository details and advertising configuration remain in the authenticated admin console.
+
 ## MVP scope
 
 - Image Compressor
