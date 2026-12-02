@@ -27,7 +27,9 @@ test('legacy /network/ route is not retained', async ({ page }) => {
 test('image tools have a dedicated landing page', async ({ page }) => {
   await page.goto('/tools/');
   await expect(page).toHaveTitle('Image Tools | FreeToolBox');
-  await expect(page.getByRole('heading', { name: /work with images/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Free Online Image Tools' })).toBeVisible();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /compress JPG, PNG and WebP/i);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /compress JPG, PNG and WebP/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${productionOrigin}/tools/`);
   await expect(page.getByRole('link', { name: 'Image Compressor' })).toBeVisible();
 });
