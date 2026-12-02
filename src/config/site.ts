@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: 'FreeToolBox',
-  description: 'Free online image tools for everyone.',
+  description: 'Discover useful independent online tools across the FreeToolBox network.',
   url: 'https://tryfreetoolbox.com',
   language: 'en',
 } as const;
