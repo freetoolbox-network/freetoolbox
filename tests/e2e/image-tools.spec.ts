@@ -612,7 +612,7 @@ test('all six tool pages provide a working return link and complete guide sectio
     await page.goto(route);
     const backLink = page.getByRole('link', { name: 'All image tools' });
     await expect(backLink).toBeVisible();
-    await expect(backLink).toHaveAttribute('href', '/#tools');
+    await expect(backLink).toHaveAttribute('href', '/tools/');
     await expect(page.locator('main h1')).toBeVisible();
     await expect(page.locator('.tool-faq details')).toHaveCount(route === '/tools/image-cropper/' ? 4 : 3);
     await expect(page.locator('.related-tools a').first()).toBeVisible();
