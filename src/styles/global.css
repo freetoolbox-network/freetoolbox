@@ -209,8 +209,8 @@ h1 { max-width: 820px; margin: 19px auto 16px; font-size: clamp(2.5rem, 6.4vw, 4
 }
 .file-dropzone input[type="file"]{
   display:block;
-  width:100%;
-  min-width:0;
+  width:0;
+  min-width:100%;
   max-width:100%;
   font-size:clamp(.68rem,2.7vw,.84rem);
   line-height:1.4;
