@@ -618,7 +618,7 @@ test('all six tool pages provide a working return link and complete guide sectio
     await expect(page.locator('.related-tools a').first()).toBeVisible();
 
     await backLink.click();
-    await expect(page).toHaveURL(/#tools$/);
+    await expect(page).toHaveURL(/\/tools\/$/);
     await expect(page.locator('#tools')).toBeVisible();
   }
 });
