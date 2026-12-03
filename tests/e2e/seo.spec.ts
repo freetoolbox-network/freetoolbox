@@ -7,7 +7,7 @@ test('unknown routes show a helpful custom 404 page', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'This page seems to be missing.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '/');
-  await expect(page.getByRole('link', { name: 'Browse image tools' })).toHaveAttribute('href', '/tools/');
+  await expect(page.getByRole('link', { name: 'Browse image tools' })).toHaveCount(0);
 });
 
 test('homepage is the network directory and exposes canonical search metadata', async ({ page }) => {

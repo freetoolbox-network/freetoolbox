@@ -1,13 +1,13 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 ---
-<MainLayout title="Page Not Found" description="The page you're looking for doesn't exist. Explore the FreeToolBox network.">
+<MainLayout networkDirectory={true} title="Page Not Found" description="The page you're looking for doesn't exist. Explore the FreeToolBox network.">
   <main id="main-content" tabindex="-1" class="page-main container">
     <section class="not-found" aria-labelledby="not-found-title">
       <span class="not-found__code" aria-hidden="true">404</span><p class="section-kicker">PAGE NOT FOUND</p>
       <h1 id="not-found-title">This page seems to be missing.</h1>
-      <p class="not-found__description">The link may be outdated, or the page may have moved. Explore the network or browse our image tools.</p>
-      <div class="not-found__actions"><a class="hero-cta" href="/">Back to homepage</a><a class="not-found__secondary" href="/tools/">Browse image tools</a></div>
+      <p class="not-found__description">The link may be outdated, or the page may have moved. Explore the FreeToolBox network to find an available service.</p>
+      <div class="not-found__actions"><a class="hero-cta" href="/">Back to homepage</a></div>
     </section>
   </main>
   <style>
