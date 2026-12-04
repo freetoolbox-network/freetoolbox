@@ -29,3 +29,17 @@ describe('centralized advertising configuration', () => {
     expect(layout).not.toContain('google-adsense-account');
   });
 });
+
+describe('centralized analytics configuration', () => {
+  it('loads public analytics identifiers from the site-scoped operations endpoint', () => {
+    expect(layout).toContain('/public/analytics-config?siteId=');
+    expect(layout).toContain("config.siteId!==siteId");
+    expect(layout).not.toContain("const measurementId='G-0YBT2RYBHK'");
+  });
+
+  it('does not load analytics before explicit visitor consent', () => {
+    expect(layout).toContain("if(existingChoice==='accepted')loadAnalytics()");
+    expect(layout).toContain("else if(existingChoice!=='rejected')showSettings()");
+    expect(layout).toContain("choice==='accepted'");
+  });
+});
