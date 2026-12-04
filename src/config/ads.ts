@@ -46,7 +46,7 @@ export const adConfig = {
      * or automatic redirect. Display only in a clearly labeled sponsor area.
      */
     directLink: {
-      enabled: true,
+      enabled: false,
       url: 'https://uplcm.com/4/12366669',
       label: 'Sponsored',
     },
