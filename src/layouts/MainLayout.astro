@@ -27,7 +27,7 @@ const structuredData = { '@context':'https://schema.org', '@type':'WebSite', nam
 <nav class="nav" aria-label="Main navigation"><a href="/">Our Network</a>{!networkDirectory && <a href="/tools/">Image Tools</a>}<a href="/about/">About</a></nav>
 </div></header>
 <slot />
-<div class="container"><div id="monetag-sponsored-links" class="sponsored-link" aria-label="Sponsored links" hidden></div></div>
+{!networkDirectory && <div class="container"><div id="monetag-sponsored-links" class="sponsored-link" aria-label="Sponsored links" hidden></div></div>}
 <footer class="site-footer"><div class="container footer-inner">
 <div class="footer-brand"><a class="brand" href="/">FreeToolBox<span class="brand-period">.</span></a><p>One network. Independent useful tools.</p></div>
 <nav class="footer-links" aria-label="Footer navigation"><a href="/">Our Network</a>{!networkDirectory && <a href="/tools/">Image Tools</a>}<a href="/privacy-policy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a><button type="button" id="open-cookie-settings" class="cookie-settings-link">Cookie settings</button></nav>
