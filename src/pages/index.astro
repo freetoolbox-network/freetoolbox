@@ -1,6 +1,9 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 const initialSites = [
+  { name: 'JSON Tools', description: 'Format, validate, convert, query and compare JSON in your browser.', url: 'https://json.tryfreetoolbox.com/' },
+  { name: 'PDF Tools', description: 'Merge, split, rotate, watermark and number PDF files locally.', url: 'https://pdf.tryfreetoolbox.com/' },
+  { name: 'Image Tools', description: 'Compress, resize, convert, crop and inspect images privately.', url: 'https://tools.tryfreetoolbox.com/' },
   { name: 'IP Network Tools', description: 'IP lookup, network speed tests, DNS checks and connection diagnostics.', url: 'https://ip.tryfreetoolbox.com/' },
 ];
 ---
@@ -14,7 +17,7 @@ const initialSites = [
       <div class="network-proof"><span>Independent services</span><span>Simple to use</span><span>Built for everyone</span></div>
     </div></section>
     <section class="container network-directory" id="network-sites" aria-labelledby="directory-title">
-      <div class="directory-heading"><div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div><span class="directory-count" id="site-count">1 service</span></div>
+      <div class="directory-heading"><div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div><span class="directory-count" id="site-count">4 services</span></div>
       <div class="network-grid" id="network-grid">
         {initialSites.map((site, index) => <article class="network-card"><div class="network-card-top"><span class="network-number">{String(index + 1).padStart(2, '0')}</span><span class="network-tag">ONLINE TOOLS</span></div><h3>{site.name}</h3><p>{site.description}</p><a href={site.url} target="_blank" rel="noopener noreferrer">Visit service <span aria-hidden="true">↗</span></a></article>)}
       </div>
