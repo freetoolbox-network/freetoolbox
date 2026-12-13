@@ -1,6 +1,7 @@
 ---
 import { siteConfig } from '../config/site';
 import '../styles/global.css';
+import '../styles/network-dark.css';
 interface Props { title?: string; description?: string; networkDirectory?: boolean; }
 const { title = siteConfig.name, description = 'Discover useful independent online tools across the FreeToolBox network.', networkDirectory = false } = Astro.props;
 const pageTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
@@ -13,7 +14,7 @@ const structuredData = { '@context':'https://schema.org', '@type':'WebSite', nam
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content={description} /><meta name="baidu-site-verification" content="codeva-MmpgsPq1zV" />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#f7f8f6" /><meta property="og:type" content="website" /><meta property="og:site_name" content={siteConfig.name} />
+<meta name="theme-color" content={networkDirectory ? '#080a10' : '#f7f8f6'} /><meta property="og:type" content="website" /><meta property="og:site_name" content={siteConfig.name} />
 <meta property="og:url" content={canonicalUrl} /><meta property="og:title" content={pageTitle} /><meta property="og:description" content={description} />
 <meta name="twitter:card" content="summary" /><meta name="twitter:title" content={pageTitle} /><meta name="twitter:description" content={description} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="canonical" href={canonicalUrl} />
