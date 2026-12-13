@@ -76,30 +76,38 @@ const initialSites = [
     @media(max-width:760px){.network-hero{padding:58px 0 46px}.network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.principles-inner{grid-template-columns:1fr;gap:10px}}
     @media(max-width:520px){.directory-heading{align-items:flex-start;flex-direction:column}.network-grid{grid-template-columns:1fr}.network-card{min-height:210px}.network-proof{gap:12px;flex-direction:column}}
   </style>
-  <script>
+  <script is:inline define:vars={{ initialSites }}>
     const endpoint = 'https://site-ops-cloudflare-deploy-gateway.lixhvip9.workers.dev/public/sites';
-    const grid = document.querySelector<HTMLDivElement>('#network-grid');
-    const count = document.querySelector<HTMLElement>('#site-count');
-    const status = document.querySelector<HTMLElement>('#network-status');
+    const grid = document.querySelector('#network-grid');
+    const count = document.querySelector('#site-count');
+    const status = document.querySelector('#network-status');
+
+    function renderSites(sites) {
+      grid.replaceChildren();
+      sites.forEach((site, index) => {
+        const card = document.createElement('article'); card.className = 'network-card';
+        const top = document.createElement('div'); top.className = 'network-card-top';
+        const number = document.createElement('span'); number.className = 'network-number'; number.textContent = String(index + 1).padStart(2, '0');
+        const tag = document.createElement('span'); tag.className = 'network-tag'; tag.textContent = 'ONLINE TOOLS'; top.append(number, tag);
+        const heading = document.createElement('h3'); heading.textContent = site.name;
+        const description = document.createElement('p'); description.textContent = site.description;
+        const link = document.createElement('a'); link.href = site.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Visit service ↗';
+        card.append(top, heading, description, link); grid.append(card);
+      });
+      count.textContent = sites.length + (sites.length === 1 ? ' service' : ' services');
+    }
+
     if (grid && count && status) {
       fetch(endpoint, { headers: { accept: 'application/json' } })
         .then(response => { if (!response.ok) throw new Error('Directory unavailable'); return response.json(); })
         .then(data => {
           if (!Array.isArray(data.sites)) throw new Error('Invalid directory data');
-          const sites = data.sites.filter((site: any) => typeof site.name === 'string' && typeof site.description === 'string' && typeof site.url === 'string' && site.url.startsWith('https://'));
-          grid.replaceChildren();
-          if (!sites.length) { const empty = document.createElement('p'); empty.className = 'network-empty'; empty.textContent = 'New services are on the way. Please check back soon.'; grid.append(empty); }
-          sites.forEach((site: any, index: number) => {
-            const card = document.createElement('article'); card.className = 'network-card';
-            const top = document.createElement('div'); top.className = 'network-card-top';
-            const number = document.createElement('span'); number.className = 'network-number'; number.textContent = String(index + 1).padStart(2, '0');
-            const tag = document.createElement('span'); tag.className = 'network-tag'; tag.textContent = 'ONLINE TOOLS'; top.append(number, tag);
-            const heading = document.createElement('h3'); heading.textContent = site.name;
-            const description = document.createElement('p'); description.textContent = site.description;
-            const link = document.createElement('a'); link.href = site.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Visit service ↗';
-            card.append(top, heading, description, link); grid.append(card);
+          const merged = initialSites.slice();
+          data.sites.forEach(site => {
+            const valid = site && typeof site.name === 'string' && typeof site.description === 'string' && typeof site.url === 'string' && site.url.startsWith('https://');
+            if (valid && !merged.some(item => item.url === site.url)) merged.push({ name: site.name, description: site.description, url: site.url });
           });
-          count.textContent = sites.length + (sites.length === 1 ? ' service' : ' services');
+          renderSites(merged);
           status.textContent = 'Directory updated from the central site registry.';
         })
         .catch(() => { status.textContent = 'Showing the latest available directory snapshot.'; });
