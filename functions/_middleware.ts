@@ -71,7 +71,7 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
       const verification = await verificationResponse.json() as { siteId?: string; metaContent?: string };
       if (verification.siteId === "freetoolbox" &&
           typeof verification.metaContent === "string" &&
-          /^[^\\s"'<>]{1,1024}$/.test(verification.metaContent)) {
+          /^[^\s"'<>]{1,1024}$/.test(verification.metaContent)) {
         const content = verification.metaContent.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
         monetagVerificationTag = '<meta name="monetag" content="' + content + '">';
       }
