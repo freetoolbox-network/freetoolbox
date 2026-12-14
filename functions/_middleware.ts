@@ -59,6 +59,27 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
     config = disabledAdsConfig;
   }
 
+  let monetagVerificationTag = "";
+  try {
+    const verificationUrl = new URL("https://site-ops-cloudflare-deploy-gateway.lixhvip9.workers.dev/public/monetag-verification");
+    verificationUrl.searchParams.set("siteId", "freetoolbox");
+    const verificationResponse = await fetch(verificationUrl, {
+      headers: { Origin: new URL(request.url).origin },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (verificationResponse.ok) {
+      const verification = await verificationResponse.json() as { siteId?: string; metaContent?: string };
+      if (verification.siteId === "freetoolbox" &&
+          typeof verification.metaContent === "string" &&
+          /^[^\\s"'<>]{1,1024}$/.test(verification.metaContent)) {
+        const content = verification.metaContent.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        monetagVerificationTag = '<meta name="monetag" content="' + content + '">';
+      }
+    }
+  } catch {
+    // Verification metadata is optional; an unavailable central registry must not break HTML.
+  }
+
   const tags: string[] = [];
 
   // Keep the Monetag installation snippets exactly as supplied by the site owner.
@@ -85,6 +106,8 @@ export const onRequest = async ({ request, env, next }: Context): Promise<Respon
   if (config.inPagePushSecondary) {
     tags.push("<script>(function(s){s.dataset.zone='12366173',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   }
+
+  if (monetagVerificationTag) tags.unshift(monetagVerificationTag);
 
   const html = new HTMLRewriter().on('head', {
     element(element) {
