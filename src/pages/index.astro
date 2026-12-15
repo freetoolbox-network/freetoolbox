@@ -1,11 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-const initialSites = [
-  { name: 'JSONLAB — JSON Tools', description: 'Format, validate, convert, query and compare JSON in your browser.', url: 'https://json.tryfreetoolbox.com/' },
-  { name: 'PDF Tools', description: 'Merge, split, rotate, watermark and number PDF files locally.', url: 'https://pdf.tryfreetoolbox.com/' },
-  { name: 'Image Tools', description: 'Compress, resize, convert, crop and inspect images privately.', url: 'https://tools.tryfreetoolbox.com/' },
-  { name: 'IP Network Tools', description: 'IP lookup, network speed tests, DNS checks and connection diagnostics.', url: 'https://ip.tryfreetoolbox.com/' },
-];
+const initialSites: Array<{ name: string; description: string; url: string }> = [];
 ---
 <MainLayout networkDirectory={true} title="The FreeToolBox Network" description="Discover independent online tools across the FreeToolBox network. One place to find useful, focused services.">
   <main id="main-content" tabindex="-1" class="network-page">
@@ -84,7 +79,7 @@ const initialSites = [
 
     function renderSites(sites) {
       grid.replaceChildren();
-      sites.forEach((site, index) => {
+      if (sites.length === 0) {\n        const empty = document.createElement('p'); empty.className = 'network-empty'; empty.textContent = 'No production services are currently listed.'; grid.append(empty);\n      }\n      sites.forEach((site, index) => {
         const card = document.createElement('article'); card.className = 'network-card';
         const top = document.createElement('div'); top.className = 'network-card-top';
         const number = document.createElement('span'); number.className = 'network-number'; number.textContent = String(index + 1).padStart(2, '0');
@@ -102,7 +97,7 @@ const initialSites = [
         .then(response => { if (!response.ok) throw new Error('Directory unavailable'); return response.json(); })
         .then(data => {
           if (!Array.isArray(data.sites)) throw new Error('Invalid directory data');
-          const merged = initialSites.slice();
+          const merged: typeof initialSites = [];
           data.sites.forEach(site => {
             const valid = site && typeof site.name === 'string' && typeof site.description === 'string' && typeof site.url === 'string' && site.url.startsWith('https://');
             if (valid && !merged.some(item => item.url === site.url)) merged.push({ name: site.name, description: site.description, url: site.url });
@@ -110,7 +105,7 @@ const initialSites = [
           renderSites(merged);
           status.textContent = 'Directory updated from the central site registry.';
         })
-        .catch(() => { status.textContent = 'Showing the latest available directory snapshot.'; });
+        .catch(() => { renderSites([]); status.textContent = 'The production directory is temporarily unavailable.'; });
     }
   </script>
 </MainLayout>
