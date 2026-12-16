@@ -12,11 +12,9 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
       <div class="network-proof"><span>Independent services</span><span>Simple to use</span><span>Built for everyone</span></div>
     </div></section>
     <section class="container network-directory" id="network-sites" aria-labelledby="directory-title">
-      <div class="directory-heading"><div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div><span class="directory-count" id="site-count">4 services</span></div>
-      <div class="network-grid" id="network-grid">
-        {initialSites.map((site, index) => <article class="network-card"><div class="network-card-top"><span class="network-number">{String(index + 1).padStart(2, '0')}</span><span class="network-tag">ONLINE TOOLS</span></div><h3>{site.name}</h3><p>{site.description}</p><a href={site.url} target="_blank" rel="noopener noreferrer">Visit service <span aria-hidden="true">↗</span></a></article>)}
-      </div>
-      <p class="network-updated" id="network-status" aria-live="polite">Service directory</p>
+      <div class="directory-heading"><div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div><span class="directory-count" id="site-count">0 services</span></div>
+      <div class="network-grid" id="network-grid"></div>
+      <p class="network-updated" id="network-status" aria-live="polite">Loading production services…</p>
     </section>
     <section class="network-principles"><div class="container principles-inner"><div><span class="network-kicker">OUR APPROACH</span><h2>Small tools, clear purpose.</h2></div><p>We bring independent sub-sites together in one easy-to-explore directory. Each service can evolve on its own, while the network gives visitors one place to discover what is available.</p></div></section>
   </main>
@@ -66,7 +64,6 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
     .network-principles{background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05);padding:56px 0}
     .principles-inner{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
     .principles-inner p{color:#8b93a7;line-height:1.8;margin:0}
-    .tools-entry{grid-column:1/-1;color:#c4b5fd;font-weight:650;text-decoration:none}
     .network-empty{grid-column:1/-1;padding:26px;border:1px dashed rgba(255,255,255,.14);border-radius:12px;color:#6d768e;text-align:center}
     @media(max-width:760px){.network-hero{padding:58px 0 46px}.network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.principles-inner{grid-template-columns:1fr;gap:10px}}
     @media(max-width:520px){.directory-heading{align-items:flex-start;flex-direction:column}.network-grid{grid-template-columns:1fr}.network-card{min-height:210px}.network-proof{gap:12px;flex-direction:column}}
@@ -79,7 +76,13 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
 
     function renderSites(sites) {
       grid.replaceChildren();
-      if (sites.length === 0) {\n        const empty = document.createElement('p'); empty.className = 'network-empty'; empty.textContent = 'No production services are currently listed.'; grid.append(empty);\n      }\n      sites.forEach((site, index) => {
+      if (sites.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'network-empty';
+        empty.textContent = 'No production services are currently listed.';
+        grid.append(empty);
+      }
+      sites.forEach((site, index) => {
         const card = document.createElement('article'); card.className = 'network-card';
         const top = document.createElement('div'); top.className = 'network-card-top';
         const number = document.createElement('span'); number.className = 'network-number'; number.textContent = String(index + 1).padStart(2, '0');
@@ -97,7 +100,7 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
         .then(response => { if (!response.ok) throw new Error('Directory unavailable'); return response.json(); })
         .then(data => {
           if (!Array.isArray(data.sites)) throw new Error('Invalid directory data');
-          const merged: typeof initialSites = [];
+          const merged = [];
           data.sites.forEach(site => {
             const valid = site && typeof site.name === 'string' && typeof site.description === 'string' && typeof site.url === 'string' && site.url.startsWith('https://');
             if (valid && !merged.some(item => item.url === site.url)) merged.push({ name: site.name, description: site.description, url: site.url });
