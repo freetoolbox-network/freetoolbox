@@ -114,10 +114,10 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
         .then(response => { if (!response.ok) throw new Error('Directory unavailable'); return response.json(); })
         .then(data => {
           if (!Array.isArray(data.sites)) throw new Error('Invalid directory data');
-          const merged = [];
+          const merged = initialSites.map(site => ({ name: site.name, description: site.description, url: site.url }));
           data.sites.forEach(site => {
             const valid = site && typeof site.name === 'string' && typeof site.description === 'string' && typeof site.url === 'string' && site.url.startsWith('https://');
-            if (valid && !merged.some(item => item.url === site.url)) merged.push({ name: site.name, description: site.description, url: site.url });
+            if (valid && site.url !== 'https://tools.tryfreetoolbox.com/' && !merged.some(item => item.url === site.url)) merged.push({ name: site.name, description: site.description, url: site.url });
           });
           renderSites(merged);
           status.textContent = 'Directory updated from the central site registry.';
