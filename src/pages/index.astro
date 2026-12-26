@@ -1,6 +1,10 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-const initialSites: Array<{ name: string; description: string; url: string }> = [];
+const initialSites: Array<{ name: string; description: string; url: string }> = [
+  { name: 'IP Network Tools', description: 'Check your public IP, inspect DNS records, and troubleshoot network connectivity.', url: 'https://ip.tryfreetoolbox.com/' },
+  { name: 'FreeToolBox PDF Tools', description: 'Merge, split, rotate, watermark and number PDF files in your browser.', url: 'https://pdf.tryfreetoolbox.com/' },
+  { name: 'FreeToolBox JSON Tools', description: 'Format, validate, query, compare and convert JSON online.', url: 'https://json.tryfreetoolbox.com/' }
+];
 ---
 <MainLayout networkDirectory={true} title="The FreeToolBox Network" description="Discover independent online tools across the FreeToolBox network. One place to find useful, focused services.">
   <main id="main-content" tabindex="-1" class="network-page">
@@ -12,9 +16,18 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
       <div class="network-proof"><span>Independent services</span><span>Simple to use</span><span>Built for everyone</span></div>
     </div></section>
     <section class="container network-directory" id="network-sites" aria-labelledby="directory-title">
-      <div class="directory-heading"><div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div><span class="directory-count" id="site-count">0 services</span></div>
-      <div class="network-grid" id="network-grid"></div>
-      <p class="network-updated" id="network-status" aria-live="polite">Loading production services…</p>
+      <div class="directory-heading"><div><span class="network-kicker">OUR SERVICES</span><h2 id="directory-title">Explore our tools</h2><p>Choose the service that fits what you need to do.</p></div><span class="directory-count" id="site-count">{initialSites.length} services</span></div>
+      <div class="network-grid" id="network-grid">
+        {initialSites.map((site, index) => (
+          <article class="network-card">
+            <div class="network-card-top"><span class="network-number">{String(index + 1).padStart(2, '0')}</span><span class="network-tag">ONLINE TOOLS</span></div>
+            <h3>{site.name}</h3>
+            <p>{site.description}</p>
+            <a href={site.url} target="_blank" rel="noopener noreferrer">Visit service ↗</a>
+          </article>
+        ))}
+      </div>
+      <p class="network-updated" id="network-status" aria-live="polite">Showing verified services; refreshing the live directory…</p>
     </section>
     <section class="network-principles"><div class="container principles-inner"><div><span class="network-kicker">OUR APPROACH</span><h2>Small tools, clear purpose.</h2></div><p>We bring independent sub-sites together in one easy-to-explore directory. Each service can evolve on its own, while the network gives visitors one place to discover what is available.</p></div></section>
   </main>
@@ -108,7 +121,7 @@ const initialSites: Array<{ name: string; description: string; url: string }> = 
           renderSites(merged);
           status.textContent = 'Directory updated from the central site registry.';
         })
-        .catch(() => { renderSites([]); status.textContent = 'The production directory is temporarily unavailable.'; });
+        .catch(() => { status.textContent = 'Showing the verified directory snapshot; live refresh is temporarily unavailable.'; });
     }
   </script>
 </MainLayout>
