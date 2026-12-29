@@ -1,6 +1,19 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 ---
-<MainLayout networkDirectory={true} title="About" description="Learn about FreeToolBox and our privacy-first approach to image tools.">
-  <main id="main-content" tabindex="-1" class="page-main container"><h1>About FreeToolBox</h1><p>FreeToolBox is building a simple collection of free online image tools. Our goal is to make everyday image tasks fast, accessible, and private.</p><p>All six image tools process supported files directly in your browser. Your selected image files are not uploaded to a FreeToolBox application server.</p></main>
+<MainLayout networkDirectory={true} title="About FreeToolBox" description="Learn about the FreeToolBox Network: independent online tools for images, PDFs, JSON, and IP diagnostics.">
+  <main id="main-content" tabindex="-1" class="page-main container">
+    <h1>About FreeToolBox</h1>
+    <p>FreeToolBox brings together a network of focused online tools designed to make everyday digital tasks simpler. Each service has its own purpose and operates as an independent website, while the network directory helps visitors discover the right tool for the task.</p>
+    <h2>Our services</h2>
+    <ul>
+      <li><a href="https://image.tryfreetoolbox.com/">Image Tools</a> for compressing, converting, cropping, resizing, and inspecting images.</li>
+      <li><a href="https://pdf.tryfreetoolbox.com/">PDF Tools</a> for merging, splitting, rotating, watermarking, and numbering PDF files.</li>
+      <li><a href="https://json.tryfreetoolbox.com/">JSON Tools</a> for formatting, validating, querying, comparing, and converting JSON.</li>
+      <li><a href="https://ip.tryfreetoolbox.com/">IP Network Tools</a> for IP lookups, DNS checks, speed tests, and network diagnostics.</li>
+    </ul>
+    <h2>Independent tools, clear purposes</h2>
+    <p>We organize the services under one directory so visitors can find useful tools without having to search across unrelated websites. Features, supported inputs, and data handling can differ by service; please review the relevant tool page and its privacy information before using it.</p>
+    <p>Our aim is to keep the experience straightforward: clear tool descriptions, practical workflows, and direct access to each service.</p>
+  </main>
 </MainLayout>
