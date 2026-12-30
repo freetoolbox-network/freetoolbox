@@ -1,17 +1,22 @@
 ---
-import { getEmDashCollection } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
 const { entries: categories, error: categoryError } = await getEmDashCollection("tool_categories", {
   orderBy: { sort_order: "asc" },
   limit: 30
 });
-const { entries: tools, error: toolError } = await getEmDashCollection("tools", {
-  orderBy: { sort_order: "asc" },
-  limit: 12
-});
 if (categoryError) throw categoryError;
-if (toolError) throw toolError;
+
+const categoryDetails = await Promise.all(categories.map((category) =>
+  getEmDashEntry("tool_categories", category.id, { references: { tools: true } })
+));
+const featuredTools = categoryDetails.flatMap((result, index) => {
+  if (result.error) throw result.error;
+  return (result.entry?.references?.tools.entries ?? [])
+    .filter((tool) => tool.data.status === "published" && tool.data.featured)
+    .map((tool) => ({ tool, category: categories[index] }));
+});
 ---
 <SiteLayout title="FreeToolBox" description="Fast, practical online tools for images, text, developers and more.">
   <section class="hero">
@@ -28,7 +33,7 @@ if (toolError) throw toolError;
   <section style="margin-top:3rem">
     <div class="page-head"><h1>Popular tools</h1></div>
     <div class="tool-grid">
-      {tools.filter((tool) => tool.data.featured).map((tool) => <a class="tool-card" href={`/image/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
+      {featuredTools.map(({ tool, category }) => <a class="tool-card" href={`/${category.id}/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
     </div>
   </section>
 </SiteLayout>
