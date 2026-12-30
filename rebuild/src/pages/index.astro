@@ -2,6 +2,7 @@
 import { getEmDashCollection, getEmDashEntry } from "emdash";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { getRegisteredTool } from "../registry/tools";
+import { getAllCategoryTools } from "../lib/category-tools";
 
 const { entries: categories, error: categoryError } = await getEmDashCollection("tool_categories", {
   orderBy: { sort_order: "asc" },
@@ -9,15 +10,12 @@ const { entries: categories, error: categoryError } = await getEmDashCollection(
 });
 if (categoryError) throw categoryError;
 
-const categoryDetails = await Promise.all(categories.map((category) =>
-  getEmDashEntry("tool_categories", category.id, { references: { tools: true } })
-));
-const featuredTools = categoryDetails.flatMap((result, index) => {
-  if (result.error) throw result.error;
-  return (result.entry?.references?.tools.entries ?? [])
+const toolsByCategory = await Promise.all(categories.map((category) => getAllCategoryTools(category.id)));
+const featuredTools = toolsByCategory.flatMap((tools, index) =>
+  tools
     .filter((tool) => tool.data.status === "published" && tool.data.featured && getRegisteredTool(tool.data.tool_id)?.category === categories[index].id)
-    .map((tool) => ({ tool, category: categories[index] }));
-});
+    .map((tool) => ({ tool, category: categories[index] }))
+);
 ---
 <SiteLayout title="FreeToolBox" description="Fast, practical online tools for images, text, developers and more.">
   <section class="hero">
