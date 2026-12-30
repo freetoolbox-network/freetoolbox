@@ -196,12 +196,8 @@
           "featured": true,
           "sort_order": 10,
           "seo_title": "Free Image Compressor",
-          "seo_description": "Compress images online with a fast, private browser-based workflow."
-        },
-        "references": {
-          "category": [
-            "$ref:category-image"
-          ]
+          "seo_description": "Compress images online with a fast, private browser-based workflow.",
+          "category": "$ref:category-image"
         }
       }
     ]
