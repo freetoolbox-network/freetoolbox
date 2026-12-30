@@ -1,7 +1,7 @@
 import { getEmDashReferences } from "emdash";
 
 export async function getAllCategoryTools(categorySlug: string) {
-  const entries = [];
+  const entries: Awaited<ReturnType<typeof getEmDashReferences>>["entries"] = [];
   let cursor: string | undefined;
 
   do {
