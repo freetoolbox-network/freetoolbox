@@ -6,13 +6,27 @@ function xmlEscape(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
+async function getAllCategories() {
+  const entries: Awaited<ReturnType<typeof getEmDashCollection>>["entries"] = [];
+  let cursor: string | undefined;
+
+  do {
+    const result = await getEmDashCollection("tool_categories", {
+      orderBy: { sort_order: "asc" },
+      limit: 100,
+      cursor
+    });
+    if (result.error) throw result.error;
+    entries.push(...result.entries);
+    cursor = result.nextCursor;
+  } while (cursor);
+
+  return entries;
+}
+
 export async function GET({ request }: { request: Request }) {
   const origin = new URL(request.url).origin;
-  const { entries: categories, error } = await getEmDashCollection("tool_categories", {
-    orderBy: { sort_order: "asc" },
-    limit: 100
-  });
-  if (error) throw error;
+  const categories = await getAllCategories();
 
   const categoryEntries = await Promise.all(categories.map(async (category) => ({
     category,
