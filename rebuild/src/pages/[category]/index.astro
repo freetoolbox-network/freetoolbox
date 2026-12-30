@@ -1,6 +1,7 @@
 ---
 import { getEmDashEntry } from "emdash";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getRegisteredTool } from "../../registry/tools";
 
 const categorySlug = Astro.params.category;
 if (!categorySlug) return Astro.rewrite("/404");
@@ -19,6 +20,6 @@ const tools = category.references?.tools.entries ?? [];
     <p>{category.data.description}</p>
   </section>
   <div class="tool-grid">
-    {tools.filter((tool) => tool.data.status === "published").map((tool) => <a class="tool-card" href={`/${category.id}/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
+    {tools.filter((tool) => tool.data.status === "published" && getRegisteredTool(tool.data.tool_id)?.category === categorySlug).map((tool) => <a class="tool-card" href={`/${category.id}/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
   </div>
 </SiteLayout>
