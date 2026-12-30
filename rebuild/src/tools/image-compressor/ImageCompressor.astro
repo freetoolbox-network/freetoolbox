@@ -36,16 +36,16 @@
 <script>
   import { compressImage, formatBytes, validateImageFile, type CompressionFormat } from "./engine";
 
-  const fileInput = document.querySelector<HTMLInputElement>("#compress-file");
-  const qualityInput = document.querySelector<HTMLInputElement>("#compress-quality");
-  const qualityValue = document.querySelector<HTMLOutputElement>("#compress-quality-value");
-  const formatInput = document.querySelector<HTMLSelectElement>("#compress-format");
-  const runButton = document.querySelector<HTMLButtonElement>("#compress-run");
-  const status = document.querySelector<HTMLElement>("#compress-status");
-  const result = document.querySelector<HTMLElement>("#compress-result");
-  const preview = document.querySelector<HTMLImageElement>("#compress-preview");
-  const comparison = document.querySelector<HTMLElement>("#compress-comparison");
-  const download = document.querySelector<HTMLAnchorElement>("#compress-download");
+  const fileInput = document.querySelector("#compress-file") as HTMLInputElement | null;
+  const qualityInput = document.querySelector("#compress-quality") as HTMLInputElement | null;
+  const qualityValue = document.querySelector("#compress-quality-value") as HTMLOutputElement | null;
+  const formatInput = document.querySelector("#compress-format") as HTMLSelectElement | null;
+  const runButton = document.querySelector("#compress-run") as HTMLButtonElement | null;
+  const status = document.querySelector("#compress-status") as HTMLElement | null;
+  const result = document.querySelector("#compress-result") as HTMLElement | null;
+  const preview = document.querySelector("#compress-preview") as HTMLImageElement | null;
+  const comparison = document.querySelector("#compress-comparison") as HTMLElement | null;
+  const download = document.querySelector("#compress-download") as HTMLAnchorElement | null;
 
   let activeFile: File | null = null;
   let outputUrl: string | null = null;
