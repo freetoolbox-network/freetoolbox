@@ -11,17 +11,35 @@ const { entries: categories, error: categoryError } = await getEmDashCollection(
 if (categoryError) throw categoryError;
 
 const toolsByCategory = await Promise.all(categories.map((category) => getAllCategoryTools(category.id)));
-const featuredTools = toolsByCategory.flatMap((tools, index) =>
+const allTools = toolsByCategory.flatMap((tools, index) =>
   tools
-    .filter((tool) => tool.data.status === "published" && tool.data.featured && getRegisteredTool(tool.data.tool_id)?.category === categories[index].id)
+    .filter((tool) => tool.data.status === "published" && getRegisteredTool(tool.data.tool_id)?.category === categories[index].id)
     .map((tool) => ({ tool, category: categories[index] }))
-);
+).sort((a, b) => (a.tool.data.sort_order ?? 100) - (b.tool.data.sort_order ?? 100));
+const featuredTools = allTools.filter(({ tool }) => tool.data.featured);
 ---
 <SiteLayout title="FreeToolBox" description="Fast, practical online tools for images, text, developers and more.">
   <section class="hero">
     <p class="eyebrow">A TOOLBOX THAT GETS OUT OF YOUR WAY</p>
     <h1>Useful tools.<br />Less busywork.</h1>
     <p>Simple online utilities that help you get things done. Pick a category or jump straight into a popular tool.</p>
+    <form class="tool-search" role="search" onsubmit="return false">
+      <label class="sr-only" for="tool-search-input">Search tools</label>
+      <span aria-hidden="true">⌕</span>
+      <input id="tool-search-input" type="search" placeholder="Search tools..." autocomplete="off" />
+      <kbd>/</kbd>
+    </form>
+    <p id="tool-search-count" class="search-count" aria-live="polite" hidden></p>
+    <div id="tool-search-results" class="tool-grid search-results" hidden>
+      {allTools.map(({ tool, category }) => (
+        <a class="tool-card search-card" data-search={`${tool.data.name} ${tool.data.description} ${category.data.name}`.toLowerCase()} href={`/${category.id}/${tool.id}/`}>
+          <span class="card-category">{category.data.name}</span>
+          <h2>{tool.data.name}</h2>
+          <p>{tool.data.description}</p>
+        </a>
+      ))}
+    </div>
+    <p id="tool-search-empty" class="search-empty" hidden>No tools found. Try another search.</p>
   </section>
   <section>
     <div class="page-head"><h1>Explore categories</h1></div>
@@ -36,3 +54,51 @@ const featuredTools = toolsByCategory.flatMap((tools, index) =>
     </div>
   </section>
 </SiteLayout>
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>("#tool-search-input");
+  const searchResults = document.querySelector<HTMLElement>("#tool-search-results");
+  const searchCount = document.querySelector<HTMLElement>("#tool-search-count");
+  const searchEmpty = document.querySelector<HTMLElement>("#tool-search-empty");
+  const searchCards = [...document.querySelectorAll<HTMLElement>(".search-card")];
+
+  function updateSearch() {
+    const query = searchInput?.value.trim().toLocaleLowerCase() ?? "";
+    if (!searchResults || !searchCount || !searchEmpty) return;
+    if (!query) {
+      searchResults.hidden = true;
+      searchCount.hidden = true;
+      searchEmpty.hidden = true;
+      return;
+    }
+    let matches = 0;
+    for (const card of searchCards) {
+      const match = card.dataset.search?.includes(query) ?? false;
+      card.hidden = !match;
+      if (match) matches++;
+    }
+    searchResults.hidden = false;
+    searchCount.hidden = false;
+    searchCount.textContent = `${matches} ${matches === 1 ? "tool" : "tools"} found`;
+    searchEmpty.hidden = matches !== 0;
+  }
+
+  searchInput?.addEventListener("input", updateSearch);
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "/" && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement)) {
+      event.preventDefault();
+      searchInput?.focus();
+    }
+    if (event.key === "Escape" && document.activeElement === searchInput && searchInput) {
+      searchInput.value = "";
+      updateSearch();
+      searchInput.blur();
+    }
+  });
+</script>
+<style>
+  .tool-search{display:flex;align-items:center;gap:.8rem;max-width:620px;margin-top:2rem;padding:.25rem .9rem;border:1px solid #d0d5dd;border-radius:.9rem;background:#fff;box-shadow:0 5px 18px #1018280a}
+  .tool-search>span{font-size:1.5rem;color:#667085}.tool-search input{flex:1;min-width:0;padding:.85rem 0;border:0;outline:0;background:transparent;font:inherit;color:#101828}
+  .tool-search kbd{padding:.2rem .45rem;border:1px solid #e4e7ec;border-radius:.35rem;color:#667085;font-size:.75rem}
+  .search-count,.search-empty{color:#667085;font-size:.9rem}.search-results{margin-top:1rem}.search-card[hidden]{display:none}.card-category{display:block;margin-bottom:.65rem;color:#6750e8;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
