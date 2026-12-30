@@ -5,6 +5,11 @@ interface Props {
   canonical?: string;
 }
 const { title, description = "Free online tools.", canonical } = Astro.props;
+const { entries: navCategories, error: navError } = await getEmDashCollection("tool_categories", {
+  orderBy: { sort_order: "asc" },
+  limit: 6
+});
+if (navError) throw navError;
 const pageTitle = title === "FreeToolBox" ? title : `${title} — FreeToolBox`;
 ---
 <!doctype html>
@@ -19,7 +24,7 @@ const pageTitle = title === "FreeToolBox" ? title : `${title} — FreeToolBox`;
   <body>
     <header class="site-header">
       <a class="brand" href="/">FreeToolBox<span>.</span></a>
-      <nav><a href="/image/">Image</a><a href="/developer/">Developer</a><a href="/text/">Text</a></nav>
+      <nav>{navCategories.map((category) => <a href={`/${category.id}/`}>{category.data.name}</a>)}</nav>
     </header>
     <main><slot /></main>
     <footer>FreeToolBox · Useful tools, without the clutter.</footer>
