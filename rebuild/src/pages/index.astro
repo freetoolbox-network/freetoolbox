@@ -1,0 +1,34 @@
+---
+import { getEmDashCollection } from "emdash";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const { entries: categories, error: categoryError } = await getEmDashCollection("tool_categories", {
+  orderBy: { sort_order: "asc" },
+  limit: 30
+});
+const { entries: tools, error: toolError } = await getEmDashCollection("tools", {
+  orderBy: { sort_order: "asc" },
+  limit: 12
+});
+if (categoryError) throw categoryError;
+if (toolError) throw toolError;
+---
+<SiteLayout title="FreeToolBox" description="Fast, practical online tools for images, text, developers and more.">
+  <section class="hero">
+    <p class="eyebrow">A TOOLBOX THAT GETS OUT OF YOUR WAY</p>
+    <h1>Useful tools.<br />Less busywork.</h1>
+    <p>Simple online utilities that help you get things done. Pick a category or jump straight into a popular tool.</p>
+  </section>
+  <section>
+    <div class="page-head"><h1>Explore categories</h1></div>
+    <div class="tool-grid">
+      {categories.map((category) => <a class="tool-card" href={`/${category.id}/`}><h2>{category.data.name}</h2><p>{category.data.description}</p></a>)}
+    </div>
+  </section>
+  <section style="margin-top:3rem">
+    <div class="page-head"><h1>Popular tools</h1></div>
+    <div class="tool-grid">
+      {tools.filter((tool) => tool.data.featured).map((tool) => <a class="tool-card" href={`/image/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
+    </div>
+  </section>
+</SiteLayout>
