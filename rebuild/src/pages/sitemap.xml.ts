@@ -1,4 +1,5 @@
-import { getEmDashCollection, getEmDashReferences } from "emdash";
+import { getEmDashCollection } from "emdash";
+import { getAllCategoryTools } from "../lib/category-tools";
 import { getRegisteredTool } from "../registry/tools";
 
 function xmlEscape(value: string): string {
@@ -13,20 +14,10 @@ export async function GET({ request }: { request: Request }) {
   });
   if (error) throw error;
 
-  const categoryEntries = await Promise.all(categories.map(async (category) => {
-    const tools = [];
-    let cursor: string | undefined;
-    do {
-      const result = await getEmDashReferences("tool_categories", category.id, "tools", {
-        limit: 100,
-        cursor
-      });
-      if (result.error) throw result.error;
-      tools.push(...result.entries);
-      cursor = result.nextCursor;
-    } while (cursor);
-    return { category, tools };
-  }));
+  const categoryEntries = await Promise.all(categories.map(async (category) => ({
+    category,
+    tools: await getAllCategoryTools(category.id)
+  })));
 
   const paths = new Set<string>(["/"]);
   for (const { category, tools } of categoryEntries) {
