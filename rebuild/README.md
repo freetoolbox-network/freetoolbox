@@ -79,6 +79,24 @@ Edit the relevant `sort_order` or publication state in EmDash and publish the ch
 - The category relation is not duplicated as a text slug field.
 - Cloudflare resources in `cloudflare.config.ts` are prototype resource names only. Do not deploy until local validation passes and resource names/account configuration have been reviewed.
 
+## Local smoke test
+
+After the first-run setup is complete and the sample Image Tools and Image Compressor content has been published, keep the dev server running in one terminal and run this in another:
+
+```bash
+npm run smoke
+```
+
+The smoke test checks the homepage, sample category, sample tool, sitemap, robots.txt, unknown category/tool 404s, wrong-category 404, and the EmDash preview alias redirect. It uses Node's built-in `fetch` and has no extra dependencies.
+
+To test a different local or preview origin:
+
+```bash
+SMOKE_BASE_URL=https://your-preview.example.workers.dev npm run smoke
+```
+
+The sample-route checks require the seeded sample content. A failed check prints the expected and actual HTTP result; the command exits non-zero if any check fails.
+
 ## Manual acceptance checklist
 
 - [ ] First-run setup opens at `/_emdash/admin` and creates the administrator passkey.
