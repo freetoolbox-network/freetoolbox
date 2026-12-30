@@ -42,4 +42,4 @@ The seed defines `tool_categories`, `tools`, their one-category-per-tool relatio
 
 ## Current limitations
 
-The sample Image Compressor module is a visual placeholder, not a working encoder. The next development step is to connect the existing browser-side compressor implementation after the CMS + route + registry path is verified.
+The Image Compressor prototype now performs local JPG, PNG and WebP processing in the browser, with format selection, quality control, output preview and download. It uses a 20 MB file limit and checks image signatures and dimensions before decoding.
