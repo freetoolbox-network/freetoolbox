@@ -2,15 +2,14 @@
 import { decodeSlug, getEmDashEntry } from "emdash";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { getRegisteredTool } from "../../registry/tools";
+import { getAllCategoryTools } from "../../lib/category-tools";
 
 const categorySlug = decodeSlug(Astro.params.category);
 if (!categorySlug) return Astro.rewrite("/404");
-const { entry: category, error } = await getEmDashEntry("tool_categories", categorySlug, {
-  references: { tools: true }
-});
+const { entry: category, error } = await getEmDashEntry("tool_categories", categorySlug);
 if (error) throw error;
 if (!category) return Astro.rewrite("/404");
-const tools = category.references?.tools.entries ?? [];
+const tools = await getAllCategoryTools(category.id);
 ---
 <SiteLayout title={category.data.seo_title || category.data.name} description={category.data.seo_description || category.data.description} canonical={new URL(`/${category.id}/`, Astro.url).toString()}>
   <p class="breadcrumb"><a href="/">Home</a> / {category.data.name}</p>
