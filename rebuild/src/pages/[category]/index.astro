@@ -19,6 +19,6 @@ const tools = await getAllCategoryTools(category.id);
     <p>{category.data.description}</p>
   </section>
   <div class="tool-grid">
-    {tools.filter((tool) => tool.data.status === "published" && getRegisteredTool(tool.data.tool_id)?.category === categorySlug).map((tool) => <a class="tool-card" href={`/${category.id}/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
+    {tools.filter((tool) => getRegisteredTool(tool.data.tool_id)?.category === categorySlug).map((tool) => <a class="tool-card" href={`/${category.id}/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
   </div>
 </SiteLayout>
