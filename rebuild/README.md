@@ -29,7 +29,8 @@ The seed defines `tool_categories`, `tools`, their one-category-per-tool relatio
 
 - `/` — homepage and categories
 - `/image/` — category page
-- `/image/compressor/` — tool page
+- `/image/compressor/` — canonical tool page
+- `/tools/compressor` — EmDash Live View/preview alias; redirects to the canonical category route
 
 ## Architecture guardrails
 
