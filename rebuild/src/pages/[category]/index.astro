@@ -1,9 +1,9 @@
 ---
-import { getEmDashEntry } from "emdash";
+import { decodeSlug, getEmDashEntry } from "emdash";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { getRegisteredTool } from "../../registry/tools";
 
-const categorySlug = Astro.params.category;
+const categorySlug = decodeSlug(Astro.params.category);
 if (!categorySlug) return Astro.rewrite("/404");
 const { entry: category, error } = await getEmDashEntry("tool_categories", categorySlug, {
   references: { tools: true }
