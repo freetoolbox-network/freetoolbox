@@ -28,7 +28,7 @@ Start from the official EmDash Cloudflare Starter template, not a hand-built app
 | Field | Type | Rules |
 |---|---|---|
 | `name` | string | required |
-| `slug` | slug | required, unique |
+| `slug` | EmDash system field | required, unique; used as the category URL segment |
 | `description` | text | optional |
 | `icon` | image | optional |
 | `sort_order` | integer | default 100 |
@@ -41,7 +41,7 @@ Start from the official EmDash Cloudflare Starter template, not a hand-built app
 |---|---|---|
 | `tool_id` | string | required, unique; stable code identifier |
 | `name` | string | required |
-| `slug` | slug | required, unique |
+| `slug` | EmDash system field | required, unique; used as the tool URL segment |
 | `description` | text | required |
 | `category` | reference | exactly one `tool_categories` entry |
 | `icon` | image | optional |
@@ -50,7 +50,7 @@ Start from the official EmDash Cloudflare Starter template, not a hand-built app
 | `seo_title` | string | optional |
 | `seo_description` | text | optional |
 
-Use an explicit EmDash relation from `tools` (parent) to `tool_categories` (child), with `maxChildrenPerParent: 1`. A category may be referenced by many tools. Keep publication status, drafts and revisions in EmDash's built-in content lifecycle; do not create duplicate status fields.
+Use an explicit EmDash relation from `tools` (parent) to `tool_categories` (child), with `maxChildrenPerParent: 1`. A category may be referenced by many tools. The relation is represented by a `reference` field on each end; the linked entry is returned under `entry.references`, not `entry.data`. Keep publication status, drafts and revisions in EmDash's built-in content lifecycle; do not create duplicate status fields.
 
 ## Code registry
 
@@ -74,7 +74,7 @@ At request time, a published CMS record is renderable only when its `tool_id` ex
 - Category: `/:category/` (for example `/image/`)
 - Tool: `/:category/:tool/` (for example `/image/compressor/`)
 
-The category and tool slugs are public URL segments. The tool record remains globally unique by `slug`; the route must also verify that its category relation matches the first URL segment. This prevents a tool from being exposed under the wrong category.
+The category and tool slugs are EmDash system fields and public URL segments. The tool record remains globally unique by `slug`; the route must also verify that its category relation matches the first URL segment. This prevents a tool from being exposed under the wrong category.
 
 ## Rendering contract
 
@@ -113,3 +113,12 @@ The category and tool slugs are public URL segments. The tool record remains glo
 - EmDash seed file format: https://docs.emdashcms.com/themes/seed-files/
 - EmDash querying content: https://docs.emdashcms.com/guides/querying-content/
 - Official Cloudflare starter template: https://github.com/emdash-cms/templates/tree/main/starter-cloudflare
+
+
+## Implemented scaffold
+
+The isolated code scaffold now lives under `rebuild/`. It includes the official Cloudflare Worker integration shape, the two Collections and their relation, sample category/tool records, Astro routes, a code registry, and a visual placeholder module. The homepage resolves each category's inverse `tools` relation to generate correct category-prefixed links.
+
+The reference selection is seeded through the parent-side `tools.category` field using a `$ref:category-image` value in the entry's `data`; EmDash resolves that value into a relation edge during seed application. Reference fields are not stored as ordinary scalar columns.
+
+A branch-scoped GitHub Actions workflow was added for seed validation, Astro type checking and production build. It has not yet produced a confirmed run, so the scaffold is not yet considered build-verified.
