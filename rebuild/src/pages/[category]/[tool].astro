@@ -1,0 +1,31 @@
+---
+import { decodeSlug, getEmDashEntry } from "emdash";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getRegisteredTool } from "../../registry/tools";
+
+const categorySlug = decodeSlug(Astro.params.category);
+const toolSlug = decodeSlug(Astro.params.tool);
+if (!categorySlug || !toolSlug) return Astro.rewrite("/404");
+
+const { entry: tool, error } = await getEmDashEntry("tools", toolSlug, {
+  references: { category: true }
+});
+if (error) throw error;
+if (!tool || tool.data.status !== "published") return Astro.rewrite("/404");
+
+const category = tool.references?.category.entries[0];
+if (!category || category.id !== categorySlug) return Astro.rewrite("/404");
+
+const implementation = getRegisteredTool(tool.data.tool_id);
+if (!implementation || implementation.category !== categorySlug) return Astro.rewrite("/404");
+const ToolComponent = implementation.component;
+---
+<SiteLayout title={tool.data.seo_title || tool.data.name} description={tool.data.seo_description || tool.data.description} canonical={new URL(`/${categorySlug}/${toolSlug}/`, Astro.url).toString()}>
+  <p class="breadcrumb"><a href="/">Home</a> / <a href={`/${categorySlug}/`}>{category.data.name}</a> / {tool.data.name}</p>
+  <section class="page-head">
+    <p class="eyebrow">{category.data.name.toUpperCase()} TOOL</p>
+    <h1>{tool.data.name}</h1>
+    <p>{tool.data.description}</p>
+  </section>
+  <ToolComponent />
+</SiteLayout>
