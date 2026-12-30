@@ -1,0 +1,24 @@
+---
+import { getEmDashEntry } from "emdash";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const categorySlug = Astro.params.category;
+if (!categorySlug) return Astro.rewrite("/404");
+const { entry: category, error } = await getEmDashEntry("tool_categories", categorySlug, {
+  references: { tools: true }
+});
+if (error) throw error;
+if (!category) return Astro.rewrite("/404");
+const tools = category.references?.tools.entries ?? [];
+---
+<SiteLayout title={category.data.seo_title || category.data.name} description={category.data.seo_description || category.data.description} canonical={new URL(`/${category.id}/`, Astro.url).toString()}>
+  <p class="breadcrumb"><a href="/">Home</a> / {category.data.name}</p>
+  <section class="page-head">
+    <p class="eyebrow">TOOL CATEGORY</p>
+    <h1>{category.data.name}</h1>
+    <p>{category.data.description}</p>
+  </section>
+  <div class="tool-grid">
+    {tools.filter((tool) => tool.data.status === "published").map((tool) => <a class="tool-card" href={`/${category.id}/${tool.id}/`}><h2>{tool.data.name}</h2><p>{tool.data.description}</p></a>)}
+  </div>
+</SiteLayout>
