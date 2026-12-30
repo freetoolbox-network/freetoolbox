@@ -117,7 +117,7 @@ The category and tool slugs are EmDash system fields and public URL segments. Th
 
 ## Implemented scaffold
 
-The isolated code scaffold now lives under `rebuild/`. It includes the official Cloudflare Worker integration shape, the two Collections and their relation, sample category/tool records, Astro routes, a code registry, and a visual placeholder module. The homepage resolves each category's inverse `tools` relation to generate correct category-prefixed links.
+The isolated code scaffold now lives under `rebuild/`. It includes the official Cloudflare Worker integration shape, the two Collections and their relation, sample category/tool records, Astro routes, a code registry, and a working local image-compression module (the first tool implementation). The homepage resolves each category's inverse `tools` relation to generate correct category-prefixed links.
 
 The reference selection is seeded through the parent-side `tools.category` field using a `$ref:category-image` value in the entry's `data`; EmDash resolves that value into a relation edge during seed application. Reference fields are not stored as ordinary scalar columns.
 
