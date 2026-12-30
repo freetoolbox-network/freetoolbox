@@ -2,14 +2,17 @@
   "name": "freetoolbox-emdash-prototype",
   "private": true,
   "type": "module",
-  "emdash": { "seed": "seed/seed.json" },
+  "emdash": {
+    "seed": "seed/seed.json"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && cf deploy --prebuilt",
     "typecheck": "astro check",
-    "seed:validate": "emdash seed seed/seed.json --validate"
+    "seed:validate": "emdash seed seed/seed.json --validate",
+    "smoke": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
