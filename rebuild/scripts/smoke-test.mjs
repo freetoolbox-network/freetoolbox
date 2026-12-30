@@ -53,8 +53,8 @@ try {
 }
 
 if (failures > 0) {
-  console.error(`\\nSmoke test failed: ${failures} check(s) failed.`);
+  console.error(`\nSmoke test failed: ${failures} check(s) failed.`);
   process.exitCode = 1;
 } else {
-  console.log("\\nSmoke test passed: all public route checks are green.");
+  console.log("\nSmoke test passed: all public route checks are green.");
 }
