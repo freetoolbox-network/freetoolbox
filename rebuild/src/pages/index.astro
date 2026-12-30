@@ -23,12 +23,12 @@ const featuredTools = allTools.filter(({ tool }) => tool.data.featured);
     <p class="eyebrow">A TOOLBOX THAT GETS OUT OF YOUR WAY</p>
     <h1>Useful tools.<br />Less busywork.</h1>
     <p>Simple online utilities that help you get things done. Pick a category or jump straight into a popular tool.</p>
-    <form class="tool-search" role="search" onsubmit="return false">
+    <div class="tool-search" role="search">
       <label class="sr-only" for="tool-search-input">Search tools</label>
       <span aria-hidden="true">⌕</span>
       <input id="tool-search-input" type="search" placeholder="Search tools..." autocomplete="off" />
       <kbd>/</kbd>
-    </form>
+    </div>
     <p id="tool-search-count" class="search-count" aria-live="polite" hidden></p>
     <div id="tool-search-results" class="tool-grid search-results" hidden>
       {allTools.map(({ tool, category }) => (
