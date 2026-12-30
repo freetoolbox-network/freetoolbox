@@ -73,6 +73,7 @@ At request time, a published CMS record is renderable only when its `tool_id` ex
 - Home: `/`
 - Category: `/:category/` (for example `/image/`)
 - Tool: `/:category/:tool/` (for example `/image/compressor/`)
+- EmDash preview alias: `/tools/:tool` redirects to the canonical category route because EmDash URL patterns cannot derive a path segment from a relation field.
 
 The category and tool slugs are EmDash system fields and public URL segments. The tool record remains globally unique by `slug`; the route must also verify that its category relation matches the first URL segment. This prevents a tool from being exposed under the wrong category.
 
