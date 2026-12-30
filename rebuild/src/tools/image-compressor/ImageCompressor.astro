@@ -1,0 +1,25 @@
+---
+const formats = ["JPG", "PNG", "WebP"];
+---
+<section class="tool-panel" aria-labelledby="compressor-title">
+  <div>
+    <p class="eyebrow">IMAGE TOOL · PROTOTYPE</p>
+    <h2 id="compressor-title">Image Compressor</h2>
+    <p>Upload and compress images directly in your browser. The working encoder will be added as the next implementation step.</p>
+  </div>
+  <label class="upload">
+    <span>Choose an image</span>
+    <input type="file" accept="image/*" disabled />
+  </label>
+  <p class="hint">Tool module is compiled into the site from Git. CMS content controls its title, description and publication only.</p>
+  <div class="formats">{formats.map((format) => <span>{format}</span>)}</div>
+</section>
+<style>
+  .tool-panel{display:grid;gap:1.25rem;padding:2rem;border:1px solid #e4e7ec;border-radius:1.25rem;background:#fff}
+  .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:#667085}
+  h2{font-size:1.6rem;margin:.3rem 0}
+  .upload{display:grid;place-items:center;min-height:9rem;border:1px dashed #98a2b3;border-radius:1rem;color:#475467}
+  .upload input{margin-top:.75rem}
+  .hint{font-size:.85rem;color:#667085}
+  .formats{display:flex;gap:.5rem}.formats span{padding:.35rem .7rem;background:#f2f4f7;border-radius:99px;font-size:.8rem}
+</style>
