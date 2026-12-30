@@ -1,0 +1,40 @@
+name: FreeToolBox rebuild prototype
+
+on:
+  push:
+    branches:
+      - rebuild/emdash-prototype
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/rebuild-prototype.yml"
+  pull_request:
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/rebuild-prototype.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rebuild
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: rebuild/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Validate EmDash seed
+        run: npm run seed:validate
+      - name: Astro typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: |
+          export EMDASH_ENCRYPTION_KEY="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
+          npm run build
