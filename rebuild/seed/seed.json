@@ -1,0 +1,209 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "defaultLocale": "en",
+  "meta": {
+    "name": "FreeToolBox Prototype",
+    "description": "Astro and EmDash online tools site prototype",
+    "author": "FreeToolBox"
+  },
+  "settings": {
+    "title": "FreeToolBox",
+    "tagline": "Useful tools. Less busywork."
+  },
+  "collections": [
+    {
+      "slug": "tool_categories",
+      "label": "Tool Categories",
+      "labelSingular": "Tool Category",
+      "description": "Public categories used to organize online tools.",
+      "supports": [
+        "drafts",
+        "revisions",
+        "seo"
+      ],
+      "urlPattern": "/{slug}",
+      "titleField": "name",
+      "admin": {
+        "listColumns": [
+          "name",
+          "sort_order"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "description",
+          "label": "Description",
+          "type": "text"
+        },
+        {
+          "slug": "icon",
+          "label": "Icon",
+          "type": "image"
+        },
+        {
+          "slug": "sort_order",
+          "label": "Sort order",
+          "type": "integer",
+          "defaultValue": 100,
+          "indexed": true
+        },
+        {
+          "slug": "seo_title",
+          "label": "SEO title",
+          "type": "string"
+        },
+        {
+          "slug": "seo_description",
+          "label": "SEO description",
+          "type": "text"
+        },
+        {
+          "slug": "tools",
+          "label": "Tools",
+          "type": "reference",
+          "validation": {
+            "relation": "tool_category_tools"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "tools",
+      "label": "Tools",
+      "labelSingular": "Tool",
+      "description": "Published tools whose implementations are compiled into the application.",
+      "supports": [
+        "drafts",
+        "revisions",
+        "seo"
+      ],
+      "urlPattern": "/tools/{slug}",
+      "titleField": "name",
+      "admin": {
+        "listColumns": [
+          "name",
+          "tool_id",
+          "sort_order"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "tool_id",
+          "label": "Implementation ID",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "searchable": true
+        },
+        {
+          "slug": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "description",
+          "label": "Description",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "icon",
+          "label": "Icon",
+          "type": "image"
+        },
+        {
+          "slug": "featured",
+          "label": "Featured",
+          "type": "boolean",
+          "defaultValue": false,
+          "indexed": true
+        },
+        {
+          "slug": "sort_order",
+          "label": "Sort order",
+          "type": "integer",
+          "defaultValue": 100,
+          "indexed": true
+        },
+        {
+          "slug": "seo_title",
+          "label": "SEO title",
+          "type": "string"
+        },
+        {
+          "slug": "seo_description",
+          "label": "SEO description",
+          "type": "text"
+        },
+        {
+          "slug": "category",
+          "label": "Category",
+          "type": "reference",
+          "required": true,
+          "validation": {
+            "relation": "tool_category_tools"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "slug": "tool_category_tools",
+      "parentCollection": "tools",
+      "childCollection": "tool_categories",
+      "parentLabel": "Tools",
+      "parentLabelSingular": "Tool",
+      "childLabel": "Categories",
+      "childLabelSingular": "Category",
+      "maxChildrenPerParent": 1
+    }
+  ],
+  "content": {
+    "tool_categories": [
+      {
+        "id": "category-image",
+        "slug": "image",
+        "status": "published",
+        "data": {
+          "name": "Image Tools",
+          "description": "Compress, convert, resize and edit images online.",
+          "sort_order": 10,
+          "seo_title": "Free Online Image Tools",
+          "seo_description": "Free image compression, conversion and editing tools."
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "tool-image-compressor",
+        "slug": "compressor",
+        "status": "published",
+        "data": {
+          "tool_id": "image-compressor",
+          "name": "Image Compressor",
+          "description": "Compress images in your browser while keeping visual quality under control.",
+          "featured": true,
+          "sort_order": 10,
+          "seo_title": "Free Image Compressor",
+          "seo_description": "Compress images online with a fast, private browser-based workflow."
+        },
+        "references": {
+          "category": [
+            "$ref:category-image"
+          ]
+        }
+      }
+    ]
+  }
+}
