@@ -1,25 +1,141 @@
 ---
-const formats = ["JPG", "PNG", "WebP"];
 ---
-<section class="tool-panel" aria-labelledby="compressor-title">
-  <div>
-    <p class="eyebrow">IMAGE TOOL · PROTOTYPE</p>
-    <h2 id="compressor-title">Image Compressor</h2>
-    <p>Upload and compress images directly in your browser. The working encoder will be added as the next implementation step.</p>
+<section class="tool-panel" aria-label="Image compressor">
+  <div class="controls">
+    <label class="dropzone" for="compress-file">
+      <span class="drop-title">Choose an image</span>
+      <span class="drop-hint">JPG, PNG or WebP · Maximum 20 MB · Processed locally</span>
+      <input id="compress-file" type="file" accept="image/jpeg,image/png,image/webp" />
+    </label>
+
+    <div class="settings">
+      <label for="compress-format">Output format</label>
+      <select id="compress-format">
+        <option value="best">Best size (WebP or JPEG)</option>
+        <option value="image/webp">WebP</option>
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/png">PNG (lossless)</option>
+      </select>
+      <label for="compress-quality">Quality <output id="compress-quality-value">80%</output></label>
+      <input id="compress-quality" type="range" min="10" max="100" value="80" />
+      <button id="compress-run" type="button" disabled>Compress image</button>
+      <p id="compress-status" role="status" aria-live="polite">Choose an image to get started.</p>
+    </div>
   </div>
-  <label class="upload">
-    <span>Choose an image</span>
-    <input type="file" accept="image/*" disabled />
-  </label>
-  <p class="hint">Tool module is compiled into the site from Git. CMS content controls its title, description and publication only.</p>
-  <div class="formats">{formats.map((format) => <span>{format}</span>)}</div>
+
+  <section id="compress-result" class="result" hidden>
+    <div class="preview-wrap"><img id="compress-preview" alt="Compressed image preview" /></div>
+    <div class="result-info">
+      <p id="compress-comparison"></p>
+      <a id="compress-download" class="download" download="compressed-image.jpg">Download image</a>
+    </div>
+  </section>
+  <p class="privacy-note">Your image never leaves this device. Compression runs entirely in your browser.</p>
 </section>
+
+<script>
+  import { compressImage, formatBytes, validateImageFile, type CompressionFormat } from "./engine";
+
+  const fileInput = document.querySelector<HTMLInputElement>("#compress-file");
+  const qualityInput = document.querySelector<HTMLInputElement>("#compress-quality");
+  const qualityValue = document.querySelector<HTMLOutputElement>("#compress-quality-value");
+  const formatInput = document.querySelector<HTMLSelectElement>("#compress-format");
+  const runButton = document.querySelector<HTMLButtonElement>("#compress-run");
+  const status = document.querySelector<HTMLElement>("#compress-status");
+  const result = document.querySelector<HTMLElement>("#compress-result");
+  const preview = document.querySelector<HTMLImageElement>("#compress-preview");
+  const comparison = document.querySelector<HTMLElement>("#compress-comparison");
+  const download = document.querySelector<HTMLAnchorElement>("#compress-download");
+
+  let activeFile: File | null = null;
+  let outputUrl: string | null = null;
+  let revision = 0;
+
+  function clearResult() {
+    revision++;
+    result?.setAttribute("hidden", "");
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+    outputUrl = null;
+    if (preview) preview.removeAttribute("src");
+  }
+
+  fileInput?.addEventListener("change", () => {
+    clearResult();
+    activeFile = fileInput.files?.[0] ?? null;
+    if (!activeFile) {
+      if (status) status.textContent = "Choose an image to get started.";
+      if (runButton) runButton.disabled = true;
+      return;
+    }
+    const error = validateImageFile(activeFile);
+    if (status) status.textContent = error ?? `Selected: ${activeFile.name} (${formatBytes(activeFile.size)})`;
+    if (runButton) runButton.disabled = Boolean(error);
+  });
+
+  qualityInput?.addEventListener("input", () => {
+    if (qualityValue && qualityInput) qualityValue.value = `${qualityInput.value}%`;
+  });
+
+  formatInput?.addEventListener("change", () => {
+    if (qualityInput) qualityInput.disabled = formatInput.value === "image/png";
+  });
+
+  runButton?.addEventListener("click", async () => {
+    const file = activeFile;
+    if (!file || !qualityInput || !formatInput || !runButton) return;
+    const currentRevision = ++revision;
+    runButton.disabled = true;
+    if (status) status.textContent = "Compressing locally…";
+    result?.setAttribute("hidden", "");
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+    outputUrl = null;
+
+    try {
+      const output = await compressImage(file, Number(qualityInput.value), formatInput.value as CompressionFormat);
+      if (currentRevision !== revision) return;
+      outputUrl = URL.createObjectURL(output.blob);
+      if (preview) preview.src = outputUrl;
+      const extension = output.outputType === "image/jpeg" ? "jpg" : output.outputType.split("/")[1];
+      if (download) {
+        download.href = outputUrl;
+        const baseName = file.name.replace(/\.[^.]+$/, "");
+        download.download = output.keptOriginal ? file.name : `${baseName}-compressed.${extension}`;
+        download.textContent = output.keptOriginal ? "Download original image" : `Download ${extension.toUpperCase()} image`;
+      }
+      const saved = file.size - output.blob.size;
+      const percent = Math.round((saved / file.size) * 100);
+      if (comparison) {
+        comparison.textContent = output.keptOriginal
+          ? `No smaller export was found. Original kept: ${formatBytes(file.size)}.`
+          : `${formatBytes(file.size)} → ${formatBytes(output.blob.size)} · ${saved >= 0 ? `${percent}% smaller` : `${Math.abs(percent)}% larger`} · ${output.width} × ${output.height} · ${extension.toUpperCase()}`;
+      }
+      result?.removeAttribute("hidden");
+      if (status) status.textContent = "Done. Your source file has not been changed.";
+    } catch (error) {
+      if (currentRevision === revision && status) status.textContent = error instanceof Error ? error.message : "Could not compress this image.";
+    } finally {
+      if (currentRevision === revision) runButton.disabled = false;
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+  });
+</script>
+
 <style>
-  .tool-panel{display:grid;gap:1.25rem;padding:2rem;border:1px solid #e4e7ec;border-radius:1.25rem;background:#fff}
-  .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:#667085}
-  h2{font-size:1.6rem;margin:.3rem 0}
-  .upload{display:grid;place-items:center;min-height:9rem;border:1px dashed #98a2b3;border-radius:1rem;color:#475467}
-  .upload input{margin-top:.75rem}
-  .hint{font-size:.85rem;color:#667085}
-  .formats{display:flex;gap:.5rem}.formats span{padding:.35rem .7rem;background:#f2f4f7;border-radius:99px;font-size:.8rem}
+  .tool-panel{display:grid;gap:1.5rem;padding:clamp(1rem,3vw,2rem);border:1px solid #e4e7ec;border-radius:1.25rem;background:#fff}
+  .controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:1.5rem}
+  .dropzone{display:grid;align-content:center;justify-items:center;gap:.75rem;min-height:260px;padding:2rem;border:1.5px dashed #a9a0ec;border-radius:1rem;background:#faf9ff;text-align:center;cursor:pointer}
+  .drop-title{font-size:1.15rem;font-weight:700;color:#4338a8}.drop-hint,.privacy-note{font-size:.85rem;color:#667085}
+  .dropzone input{max-width:100%}.settings{display:grid;align-content:start;gap:.75rem}.settings label{font-size:.9rem;font-weight:650;color:#344054}
+  select{width:100%;padding:.75rem;border:1px solid #d0d5dd;border-radius:.65rem;background:#fff;color:#101828}
+  input[type=range]{width:100%;accent-color:#6750e8}
+  button,.download{display:inline-flex;justify-content:center;align-items:center;padding:.85rem 1.1rem;border:0;border-radius:.7rem;background:#5b4bd8;color:white;font-weight:700;text-decoration:none;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}#compress-status{min-height:2.5rem;color:#667085;font-size:.9rem}
+  .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);gap:1.5rem;align-items:center;padding-top:1.5rem;border-top:1px solid #eaecf0}
+  .preview-wrap{display:grid;place-items:center;min-height:180px;padding:1rem;background:repeating-conic-gradient(#f2f4f7 0% 25%,#fff 0% 50%) 50% / 20px 20px;border-radius:.8rem}
+  .preview-wrap img{max-width:100%;max-height:360px;object-fit:contain}.result-info{display:grid;gap:1rem}.result-info p{color:#344054;line-height:1.6}
+  .privacy-note{margin:0}
+  @media(max-width:700px){.controls,.result{grid-template-columns:1fr}.dropzone{min-height:200px}}
 </style>
