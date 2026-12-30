@@ -8,10 +8,13 @@ const { entry: tool, error } = await getEmDashEntry("tools", toolSlug, {
   references: { category: true }
 });
 if (error) throw error;
-if (!tool || tool.data.status !== "published") return Astro.rewrite("/404");
+if (!tool) return Astro.rewrite("/404");
 
 const category = tool.references?.category.entries[0];
 if (!category) return Astro.rewrite("/404");
 
-return Astro.redirect(`/${category.id}/${tool.id}/`, 308);
+// Keep EmDash's signed preview query intact when moving to the canonical route.
+const destination = new URL(`/${category.id}/${tool.id}/`, Astro.url);
+destination.search = Astro.url.search;
+return Astro.redirect(`${destination.pathname}${destination.search}`, 308);
 ---
