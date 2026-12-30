@@ -12,6 +12,7 @@ async function getAllCategories() {
 
   do {
     const result = await getEmDashCollection("tool_categories", {
+      status: "published",
       orderBy: { sort_order: "asc" },
       limit: 100,
       cursor
